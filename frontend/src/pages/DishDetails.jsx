@@ -42,12 +42,23 @@ export default function DishDetails() {
       </Link>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <DishArt
-          name={dish.name}
-          category={category}
-          imageUrl={dish.imageUrl}
-          className="aspect-[4/3] rounded-3xl"
-        />
+        <figure>
+          <DishArt
+            name={dish.name}
+            category={category}
+            imageUrl={dish.imageUrl}
+            className="aspect-[4/3] rounded-3xl"
+          />
+          {dish.imageUrl && dish.photoCredit && (
+            <figcaption className="mt-2 text-xs text-charcoal/50">
+              Photo:{' '}
+              <a href={dish.photoCredit.source} target="_blank" rel="noreferrer" className="underline hover:text-ember">
+                {dish.photoCredit.author}
+              </a>
+              , {dish.photoCredit.licence}, via Wikimedia Commons
+            </figcaption>
+          )}
+        </figure>
 
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-olive">{category}</p>

@@ -59,6 +59,8 @@ export default function DishForm({ initial, categories, onSave, onCancel }) {
       description: form.description.trim(),
       isAvailable: form.isAvailable,
       imageUrl: form.imageUrl,
+      // Keep the photo credit only if the photo was not replaced.
+      photoCredit: form.imageUrl && form.imageUrl === initial?.imageUrl ? initial.photoCredit : null,
     })
   }
 
