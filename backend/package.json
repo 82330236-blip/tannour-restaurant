@@ -1,0 +1,31 @@
+{
+  "name": "tannour-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "REST API for the Tannour restaurant ordering system (CSCI426 Phase 2)",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env src/server.js",
+    "db:init": "node --env-file-if-exists=.env scripts/initDb.js",
+    "test": "node --env-file-if-exists=.env --test tests/*.test.js",
+    "db:start": "node --env-file-if-exists=.env scripts/localDb.js start",
+    "db:stop": "node --env-file-if-exists=.env scripts/localDb.js stop"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "embedded-postgres": "^17.12.0-beta.19"
+  }
+}

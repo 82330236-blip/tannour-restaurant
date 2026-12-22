@@ -7,3 +7,6 @@ dist/
 .DS_Store
 Thumbs.db
 .vscode/
+.pgpass-local
+.pgdata/
+.pgdata.log
