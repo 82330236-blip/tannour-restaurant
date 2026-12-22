@@ -1,0 +1,199 @@
+# Tannour: Restaurant Ordering System
+
+CSCI426 Advanced Web Programming, Phase 1 and Phase 2 project.
+
+Tannour is an online ordering site for a small Lebanese restaurant. Customers browse the menu, add dishes to a cart, place pickup or delivery orders and follow each order's status live. Admins manage the menu (with photos), move orders through the kitchen and read contact messages from a dashboard.
+
+| | Link |
+|---|---|
+| Live site (GitHub Pages) | https://samihouss7.github.io/tannour-restaurant/ |
+| API (Render) | https://tannour-api.onrender.com/api/health |
+
+> The free Render plan sleeps after 15 minutes of no traffic. The first request after that takes about a minute, so open the site a few minutes before a demo.
+
+## Screenshots
+
+| Home | Menu |
+|---|---|
+| ![Home page](docs/screenshots/home.jpg) | ![Menu with filters](docs/screenshots/menu.jpg) |
+| **Dish details (dynamic page)** | **Cart and checkout** |
+| ![Dish details](docs/screenshots/dish-details.jpg) | ![Checkout](docs/screenshots/checkout.jpg) |
+| **Customer dashboard** | **Admin dashboard** |
+| ![Customer dashboard](docs/screenshots/customer-dashboard.jpg) | ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) |
+| **Admin orders** | **Admin orders on a phone** |
+| ![Admin orders](docs/screenshots/admin-orders.jpg) | ![Mobile layout](docs/screenshots/mobile-admin-orders.jpg) |
+
+## Features
+
+**Phase 1 (frontend)**
+- Pages: Home, About, Services, Contact, Menu, dish details (`/menu/:id`, the dynamic page), Cart, plus a 404 page.
+- Responsive layout with a mobile menu, built with React and Tailwind CSS.
+- Menu filter by category and search; cart saved in the browser.
+- Contact form with field-by-field validation.
+
+**Phase 2 (backend)**
+- REST API with Node.js, Express and PostgreSQL.
+- Sign up and log in with hashed passwords (bcrypt) and JWT tokens.
+- Role-based access control: `customer` and `admin`, checked on every protected route.
+- Full CRUD on dishes and categories (admin), orders (customer creates, admin updates status), contact messages.
+- Input validation (zod) with clear per-field error messages, and one central error handler.
+- Order totals are computed on the server from database prices inside a transaction, so a user cannot change the price from the browser.
+- Order status rules: `pending → preparing → ready → completed`, or `cancelled`. A customer can cancel only their own pending order.
+
+**Bonus**
+- Admin dashboard: today's orders and revenue, orders by status, most ordered dishes, unread messages.
+- Customer dashboard: order history, live status tracker, cancel a pending order.
+
+## Technologies
+
+| Part | Tools |
+|---|---|
+| Frontend | React 19, Vite, React Router (HashRouter for GitHub Pages), Tailwind CSS 4, Context API |
+| Backend | Node.js 22+, Express 5, pg, bcryptjs, jsonwebtoken, zod, helmet, cors |
+| Database | PostgreSQL 17 |
+| Tests | Node's built-in test runner (`node:test`): 11 API tests |
+| Hosting | GitHub Pages (frontend, via GitHub Actions), Render (API and database) |
+
+## Database design
+
+Six tables, linked with foreign keys:
+
+```
+users ──< orders ──< order_items >── menu_items >── categories
+contact_messages (stand-alone)
+```
+
+| Table | Main columns | Notes |
+|---|---|---|
+| `users` | name, email (unique), password_hash, phone, role | role is `customer` or `admin` |
+| `categories` | name (unique), sort_order | |
+| `menu_items` | category_id → categories, name, price, image_url, photo credit, is_available | price must be > 0 |
+| `orders` | user_id → users, status, order_type, phone, address, total | delivery orders must have an address |
+| `order_items` | order_id → orders, menu_item_id → menu_items, item_name, unit_price, quantity | keeps the name and price at order time, so old orders stay correct if a dish changes or is deleted |
+| `contact_messages` | name, email, message, is_read | |
+
+The full schema is in [backend/db/schema.sql](backend/db/schema.sql) and the starting menu in [backend/db/seed.sql](backend/db/seed.sql).
+
+## API
+
+All routes start with `/api`. 🔒 = needs a login token, 👑 = admin only.
+
+| Method | Route | Who | What |
+|---|---|---|---|
+| GET | `/health` | all | API and database check |
+| POST | `/auth/signup` | all | Create a customer account |
+| POST | `/auth/login` | all | Log in, returns a JWT |
+| GET | `/auth/me` | 🔒 | Current user |
+| GET | `/menu?category=&search=` | all | List dishes |
+| GET | `/menu/:id` | all | One dish |
+| POST / PUT / DELETE | `/menu`, `/menu/:id` | 👑 | Add, edit, delete a dish |
+| GET | `/categories` | all | List categories |
+| POST / PUT / DELETE | `/categories`, `/categories/:id` | 👑 | Manage categories |
+| POST | `/orders` | 🔒 | Place an order |
+| GET | `/orders/mine` | 🔒 | My orders |
+| GET | `/orders/:id` | 🔒 | One order (owner or admin) |
+| PATCH | `/orders/:id/status` | 🔒 | Customer: cancel own pending order. Admin: next status |
+| GET | `/orders?status=` | 👑 | All orders |
+| POST | `/contact` | all | Send a message |
+| GET / PATCH / DELETE | `/contact`, `/contact/:id` | 👑 | Read, mark read, delete messages |
+| GET | `/admin/stats` | 👑 | Dashboard numbers |
+
+## Run it on your computer
+
+You need **Node.js 22 or newer** and Git. PostgreSQL does not need to be installed: the project includes a private local PostgreSQL server (the `embedded-postgres` package).
+
+**1. Backend**
+
+```bash
+cd backend
+npm install
+cp .env.example .env      # then fill in the values (see the comments in the file)
+npm run db:start          # starts the local PostgreSQL on port 5433
+npm run db:init           # creates the tables, the menu and the admin account
+npm run dev               # API on http://localhost:4000
+```
+
+If you already have PostgreSQL installed, skip `db:start` and point `DATABASE_URL` in `.env` at your own database.
+
+**2. Frontend** (in a second terminal)
+
+```bash
+cd frontend
+npm install
+npm run dev               # site on http://localhost:5173
+```
+
+**3. Tests**
+
+```bash
+cd backend
+npm test
+```
+
+Log in as admin with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from your `.env`. Stop the local database with `npm run db:stop`.
+
+## Deployment
+
+**Backend and database on Render**
+
+1. Push this repository to GitHub.
+2. On render.com: **New → Blueprint**, and pick the repository. Render reads [render.yaml](render.yaml) and creates the `tannour-api` web service and the `tannour-db` database.
+3. Fill in `ADMIN_EMAIL` and `ADMIN_PASSWORD` when Render asks. `JWT_SECRET` is generated for you.
+4. On the first start the API sees an empty database and creates the tables, the menu and the admin account by itself.
+5. Check `https://<your-service>.onrender.com/api/health`.
+
+**Frontend on GitHub Pages**
+
+1. Repository **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Secrets and variables → Actions → Variables**: add `VITE_API_URL` = `https://<your-service>.onrender.com/api`.
+3. Push to `main`. The workflow in [.github/workflows/deploy-frontend.yml](.github/workflows/deploy-frontend.yml) builds and publishes the site.
+4. On Render, make sure `CORS_ORIGIN` is `https://samihouss7.github.io`.
+
+## Project structure
+
+```
+backend/
+  db/            schema.sql, seed.sql
+  scripts/       initDb.js, localDb.js (local PostgreSQL)
+  src/
+    middleware/  auth (JWT + roles), validate (zod), errorHandler
+    routes/      auth, menu, categories, orders, contact, admin
+    app.js, server.js, db.js, config.js, setup.js
+  tests/         api.test.js
+frontend/
+  public/images/ dish photos
+  src/
+    api/         fetch client
+    context/     Auth, Menu, Cart
+    components/  Navbar, Footer, OrderCard, DishForm, ...
+    pages/       Home, About, Services, Contact, Menu, DishDetails, Cart,
+                 Login, Signup, Account, admin/*
+render.yaml      Render blueprint
+```
+
+## Photo credits
+
+Dish photos come from [Wikimedia Commons](https://commons.wikimedia.org) under free licences. Each dish page also shows its credit under the photo. Kishk Manousheh has no photo and uses a drawn placeholder.
+
+| Dish | Photographer | Licence | Source |
+|---|---|---|---|
+| Za'atar Manousheh | Mervat Salman | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Manaqish.jpg) |
+| Cheese Manousheh | Contrapunctus-1 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Za%27atar_with_cheese_manakish_at_Agasi,_Lajpat_Nagar,_Delhi_(2025-10-04).jpg) |
+| Lahm bi Ajeen | Rainer Zenz | CC BY-SA 3.0 | [source](https://commons.wikimedia.org/wiki/File:Lahmacun.jpg) |
+| Hummus | Orenrosenfeld | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Hummus_plate.jpg) |
+| Tabbouleh | cyclonebill | CC BY-SA 2.0 | [source](https://commons.wikimedia.org/wiki/File:Flickr_-_cyclonebill_-_Tabbouleh.jpg) |
+| Fattoush | Miansari66 | CC0 | [source](https://commons.wikimedia.org/wiki/File:Fattoush_1.JPG) |
+| Moutabal | Miansari66 | CC0 | [source](https://commons.wikimedia.org/wiki/File:Moutabel.JPG) |
+| Shish Taouk | Miansari66 | CC0 | [source](https://commons.wikimedia.org/wiki/File:Shish_Taouk.JPG) |
+| Kafta Skewers | Strawberrypotato | CC BY 4.0 | [source](https://commons.wikimedia.org/wiki/File:Grilled_Kefta_Skewers.jpg) |
+| Mixed Grill | Jpatokal | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Arabic_MixedGrill.JPG) |
+| Knefeh | 白と赤茶 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Knafeh_khishneh.jpg) |
+| Mouhalabieh | Jktab | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Mhallabiyyeh_(Arabic_milk_pudding).jpg) |
+| Fresh Lemonade | Bernard Gagnon | CC BY-SA 3.0 | [source](https://commons.wikimedia.org/wiki/File:Mint_lemonade.jpg) |
+| Ayran | E4024 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Ayran_in_a_beer_glass.jpg) |
+
+Fonts: Fraunces and Inter from Google Fonts (SIL Open Font License).
+
+## Contribution statement
+
+**[Student: write your contribution statement here, in your own words, with your name and ID.]**
