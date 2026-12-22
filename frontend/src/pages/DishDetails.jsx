@@ -2,12 +2,14 @@ import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DishArt from '../components/DishArt.jsx'
 import { useCart } from '../context/CartContext.jsx'
-import { getMenuItem, getCategoryName, menuItems, formatPrice } from '../data/menu.js'
+import { useMenu } from '../context/MenuContext.jsx'
+import { formatPrice } from '../data/menu.js'
 
 // Dynamic page: the dish id comes from the URL, e.g. /#/menu/9
 export default function DishDetails() {
   const { id } = useParams()
-  const dish = getMenuItem(id)
+  const { items: menuItems, getItem, getCategoryName } = useMenu()
+  const dish = getItem(id)
   const { addItem } = useCart()
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
@@ -40,7 +42,12 @@ export default function DishDetails() {
       </Link>
 
       <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <DishArt name={dish.name} category={category} className="aspect-[4/3] rounded-3xl" />
+        <DishArt
+          name={dish.name}
+          category={category}
+          imageUrl={dish.imageUrl}
+          className="aspect-[4/3] rounded-3xl"
+        />
 
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-olive">{category}</p>
@@ -71,9 +78,12 @@ export default function DishDetails() {
             <button
               type="button"
               onClick={handleAdd}
-              className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark"
+              disabled={!dish.isAvailable}
+              className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark disabled:cursor-not-allowed disabled:bg-ember/40"
             >
-              Add {quantity} to cart · {formatPrice(dish.price * quantity)}
+              {dish.isAvailable
+                ? `Add ${quantity} to cart · ${formatPrice(dish.price * quantity)}`
+                : 'Not available today'}
             </button>
           </div>
 

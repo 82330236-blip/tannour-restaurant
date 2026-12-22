@@ -22,6 +22,7 @@ export default function Footer() {
             <li><Link to="/menu" className="hover:text-cream">Menu</Link></li>
             <li><Link to="/services" className="hover:text-cream">Services</Link></li>
             <li><Link to="/contact" className="hover:text-cream">Contact</Link></li>
+            <li><Link to="/admin" className="hover:text-cream">Admin</Link></li>
           </ul>
         </div>
       </div>

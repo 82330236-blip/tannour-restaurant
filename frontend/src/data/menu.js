@@ -1,6 +1,5 @@
-// Temporary menu data for Phase 1.
-// In Phase 2 the same shape comes from the backend (GET /api/menu),
-// so the pages will only need to swap this import for an API call.
+// Starting menu (seed data). The live menu is managed by MenuContext,
+// and in Phase 2 the same rows are inserted into the database by seed.sql.
 
 export const categories = [
   { id: 1, name: 'Manakish' },
@@ -27,14 +26,6 @@ export const menuItems = [
   { id: 14, categoryId: 5, name: 'Fresh Lemonade', price: 2.5, description: 'Squeezed lemons with mint, lightly sweetened.' },
   { id: 15, categoryId: 5, name: 'Ayran', price: 1.5, description: 'Cold salted yoghurt drink.' },
 ]
-
-export function getCategoryName(categoryId) {
-  return categories.find((c) => c.id === categoryId)?.name ?? ''
-}
-
-export function getMenuItem(id) {
-  return menuItems.find((item) => item.id === Number(id))
-}
 
 export function formatPrice(value) {
   return `$${Number(value).toFixed(2)}`

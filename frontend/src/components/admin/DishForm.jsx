@@ -1,0 +1,171 @@
+import { useState } from 'react'
+import DishArt from '../DishArt.jsx'
+import { resizeImage } from '../../utils/image.js'
+
+const empty = { name: '', categoryId: 1, price: '', description: '', isAvailable: true, imageUrl: null }
+
+// Same validation rules the backend will enforce in Phase 2.
+function validate(form) {
+  const errors = {}
+  if (form.name.trim().length < 2) errors.name = 'Name must be at least 2 characters.'
+  const price = Number(form.price)
+  if (form.price === '' || Number.isNaN(price) || price <= 0) errors.price = 'Price must be a number above 0.'
+  if (price > 1000) errors.price = 'Price looks too high.'
+  if (form.description.trim().length < 5) errors.description = 'Add a short description (5+ characters).'
+  return errors
+}
+
+// Used for both "Add dish" (no initial) and "Edit dish" (initial = the dish).
+export default function DishForm({ initial, categories, onSave, onCancel }) {
+  const [form, setForm] = useState(initial ? { ...empty, ...initial } : empty)
+  const [errors, setErrors] = useState({})
+  const [imageError, setImageError] = useState('')
+  const [loadingImage, setLoadingImage] = useState(false)
+
+  const isEdit = Boolean(initial)
+  const categoryName = categories.find((c) => c.id === Number(form.categoryId))?.name
+
+  function handleChange(e) {
+    const { name, value, type, checked } = e.target
+    setForm({ ...form, [name]: type === 'checkbox' ? checked : value })
+  }
+
+  async function handleImage(e) {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setImageError('')
+    setLoadingImage(true)
+    try {
+      const imageUrl = await resizeImage(file)
+      setForm((prev) => ({ ...prev, imageUrl }))
+    } catch (err) {
+      setImageError(err.message)
+    } finally {
+      setLoadingImage(false)
+      e.target.value = '' // allow choosing the same file again
+    }
+  }
+
+  function handleSubmit(e) {
+    e.preventDefault()
+    const found = validate(form)
+    setErrors(found)
+    if (Object.keys(found).length > 0) return
+
+    onSave({
+      name: form.name.trim(),
+      categoryId: Number(form.categoryId),
+      price: Math.round(Number(form.price) * 100) / 100,
+      description: form.description.trim(),
+      isAvailable: form.isAvailable,
+      imageUrl: form.imageUrl,
+    })
+  }
+
+  const inputClass =
+    'mt-1 w-full rounded-lg border border-sand bg-white px-3 py-2 outline-none focus:border-ember focus:ring-2 focus:ring-ember/20'
+
+  return (
+    <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <h2 className="text-2xl font-bold">{isEdit ? `Edit ${initial.name}` : 'Add a new dish'}</h2>
+
+      {/* Image */}
+      <div>
+        <span className="text-sm font-medium">Photo</span>
+        <div className="mt-1 flex items-center gap-4">
+          <DishArt
+            name={form.name || '?'}
+            category={categoryName}
+            imageUrl={form.imageUrl}
+            className="h-24 w-32 shrink-0 rounded-xl"
+          />
+          <div className="space-y-2">
+            <label className="inline-block cursor-pointer rounded-full bg-charcoal px-4 py-2 text-sm font-semibold text-cream hover:bg-ember">
+              {loadingImage ? 'Processing…' : form.imageUrl ? 'Change photo' : 'Upload photo'}
+              <input type="file" accept="image/*" onChange={handleImage} className="sr-only" />
+            </label>
+            {form.imageUrl && (
+              <button
+                type="button"
+                onClick={() => setForm({ ...form, imageUrl: null })}
+                className="block text-sm text-charcoal/60 hover:text-ember"
+              >
+                Remove photo
+              </button>
+            )}
+          </div>
+        </div>
+        {imageError && <p className="mt-1 text-sm text-ember">{imageError}</p>}
+      </div>
+
+      <label className="block">
+        <span className="text-sm font-medium">Name</span>
+        <input name="name" value={form.name} onChange={handleChange} className={inputClass} />
+        {errors.name && <span className="text-sm text-ember">{errors.name}</span>}
+      </label>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label className="block">
+          <span className="text-sm font-medium">Category</span>
+          <select name="categoryId" value={form.categoryId} onChange={handleChange} className={inputClass}>
+            {categories.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        <label className="block">
+          <span className="text-sm font-medium">Price ($)</span>
+          <input
+            name="price"
+            type="number"
+            step="0.25"
+            min="0"
+            value={form.price}
+            onChange={handleChange}
+            className={inputClass}
+          />
+          {errors.price && <span className="text-sm text-ember">{errors.price}</span>}
+        </label>
+      </div>
+
+      <label className="block">
+        <span className="text-sm font-medium">Description</span>
+        <textarea
+          name="description"
+          rows="3"
+          value={form.description}
+          onChange={handleChange}
+          className={inputClass}
+        />
+        {errors.description && <span className="text-sm text-ember">{errors.description}</span>}
+      </label>
+
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          name="isAvailable"
+          checked={form.isAvailable}
+          onChange={handleChange}
+          className="h-4 w-4 accent-ember"
+        />
+        <span className="text-sm">Available to order</span>
+      </label>
+
+      <div className="flex gap-3 pt-2">
+        <button
+          type="submit"
+          disabled={loadingImage}
+          className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark disabled:opacity-50"
+        >
+          {isEdit ? 'Save changes' : 'Add dish'}
+        </button>
+        <button type="button" onClick={onCancel} className="rounded-full px-6 py-3 font-semibold ring-1 ring-sand hover:bg-sand">
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}

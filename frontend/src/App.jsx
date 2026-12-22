@@ -7,6 +7,7 @@ import Contact from './pages/Contact.jsx'
 import Menu from './pages/Menu.jsx'
 import DishDetails from './pages/DishDetails.jsx'
 import Cart from './pages/Cart.jsx'
+import AdminMenu from './pages/admin/AdminMenu.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="menu" element={<Menu />} />
         <Route path="menu/:id" element={<DishDetails />} />
         <Route path="cart" element={<Cart />} />
+        <Route path="admin" element={<AdminMenu />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

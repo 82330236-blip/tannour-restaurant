@@ -1,5 +1,5 @@
-// Drawn placeholder for a dish photo: a colour per category plus the dish initial.
-// Keeps the project free of copyrighted photos; real images can replace it later.
+// Shows the dish photo when there is one; otherwise a drawn placeholder
+// (a colour per category plus the dish initial).
 const palette = {
   Manakish: 'from-amber-500 to-ember',
   Mezza: 'from-lime-600 to-olive',
@@ -8,7 +8,15 @@ const palette = {
   Drinks: 'from-sky-500 to-teal-700',
 }
 
-export default function DishArt({ name, category, className = '' }) {
+export default function DishArt({ name, category, imageUrl, className = '' }) {
+  if (imageUrl) {
+    return (
+      <div className={`overflow-hidden bg-sand ${className}`}>
+        <img src={imageUrl} alt={name} loading="lazy" className="h-full w-full object-cover" />
+      </div>
+    )
+  }
+
   const colours = palette[category] ?? 'from-ember to-ember-dark'
   return (
     <div

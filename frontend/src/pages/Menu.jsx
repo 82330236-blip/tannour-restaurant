@@ -3,12 +3,14 @@ import { Link } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import DishArt from '../components/DishArt.jsx'
 import { useCart } from '../context/CartContext.jsx'
-import { categories, menuItems, getCategoryName, formatPrice } from '../data/menu.js'
+import { useMenu } from '../context/MenuContext.jsx'
+import { formatPrice } from '../data/menu.js'
 
 export default function Menu() {
   const [activeCategory, setActiveCategory] = useState(0) // 0 = all
   const [search, setSearch] = useState('')
   const { addItem } = useCart()
+  const { categories, items: menuItems, getCategoryName } = useMenu()
 
   const query = search.trim().toLowerCase()
   const visible = menuItems.filter((item) => {
@@ -64,7 +66,7 @@ export default function Menu() {
               return (
                 <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand">
                   <Link to={`/menu/${item.id}`}>
-                    <DishArt name={item.name} category={category} className="h-40" />
+                    <DishArt name={item.name} category={category} imageUrl={item.imageUrl} className="h-48" />
                   </Link>
                   <div className="flex flex-1 flex-col p-5">
                     <p className="text-xs font-semibold uppercase tracking-wider text-olive">{category}</p>
@@ -78,9 +80,10 @@ export default function Menu() {
                     <button
                       type="button"
                       onClick={() => addItem(item)}
-                      className="mt-4 rounded-full bg-charcoal px-4 py-2 text-sm font-semibold text-cream hover:bg-ember"
+                      disabled={!item.isAvailable}
+                      className="mt-4 rounded-full bg-charcoal px-4 py-2 text-sm font-semibold text-cream hover:bg-ember disabled:cursor-not-allowed disabled:bg-charcoal/30"
                     >
-                      Add to cart
+                      {item.isAvailable ? 'Add to cart' : 'Not available today'}
                     </button>
                   </div>
                 </article>
