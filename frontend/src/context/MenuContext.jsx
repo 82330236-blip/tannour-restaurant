@@ -8,7 +8,7 @@ import { categories as seedCategories, menuItems as seedItems } from '../data/me
 // (GET/POST/PUT/DELETE /api/menu) and the pages do not need to change.
 
 const MenuContext = createContext(null)
-const STORAGE_KEY = 'tannour-menu-v2' // bump when the seed data changes
+const STORAGE_KEY = 'tannour-menu-v3' // bump when the seed data changes
 
 function loadItems() {
   try {
