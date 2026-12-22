@@ -3,16 +3,20 @@ import { Link, useParams } from 'react-router-dom'
 import DishArt from '../components/DishArt.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useMenu } from '../context/MenuContext.jsx'
-import { formatPrice } from '../data/menu.js'
+import { formatPrice } from '../utils/format.js'
 
 // Dynamic page: the dish id comes from the URL, e.g. /#/menu/9
 export default function DishDetails() {
   const { id } = useParams()
-  const { items: menuItems, getItem, getCategoryName } = useMenu()
+  const { items: menuItems, getItem, getCategoryName, loading } = useMenu()
   const dish = getItem(id)
   const { addItem } = useCart()
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(false)
+
+  if (loading) {
+    return <p className="py-24 text-center text-charcoal/60">Loading…</p>
+  }
 
   if (!dish) {
     return (

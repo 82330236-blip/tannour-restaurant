@@ -4,13 +4,13 @@ import PageHeader from '../components/PageHeader.jsx'
 import DishArt from '../components/DishArt.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useMenu } from '../context/MenuContext.jsx'
-import { formatPrice } from '../data/menu.js'
+import { formatPrice } from '../utils/format.js'
 
 export default function Menu() {
   const [activeCategory, setActiveCategory] = useState(0) // 0 = all
   const [search, setSearch] = useState('')
   const { addItem } = useCart()
-  const { categories, items: menuItems, getCategoryName } = useMenu()
+  const { categories, items: menuItems, getCategoryName, loading, error, reload } = useMenu()
 
   const query = search.trim().toLowerCase()
   const visible = menuItems.filter((item) => {
@@ -57,7 +57,17 @@ export default function Menu() {
           />
         </div>
 
-        {visible.length === 0 ? (
+        {loading ? (
+          <p className="py-16 text-center text-charcoal/60">Loading the menu…</p>
+        ) : error ? (
+          <div role="alert" className="py-16 text-center">
+            <p className="text-ember">{error}</p>
+            <p className="mt-1 text-sm text-charcoal/60">The server may be waking up, which can take up to a minute.</p>
+            <button type="button" onClick={reload} className="mt-4 rounded-full bg-ember px-6 py-2 font-semibold text-cream">
+              Try again
+            </button>
+          </div>
+        ) : visible.length === 0 ? (
           <p className="py-16 text-center text-charcoal/60">No dishes match your search.</p>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">

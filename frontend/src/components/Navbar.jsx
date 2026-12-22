@@ -1,6 +1,7 @@
 import { useState } from 'react'
-import { Link, NavLink } from 'react-router-dom'
+import { Link, NavLink, useNavigate } from 'react-router-dom'
 import { useCart } from '../context/CartContext.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
 
 function CartLink({ onClick }) {
   const { count } = useCart()
@@ -33,14 +34,23 @@ const links = [
 ]
 
 function linkClass({ isActive }) {
-  return isActive
-    ? 'text-ember font-semibold'
-    : 'text-charcoal/80 hover:text-ember transition-colors'
+  return isActive ? 'text-ember font-semibold' : 'text-charcoal/80 hover:text-ember transition-colors'
 }
 
 export default function Navbar() {
   const [open, setOpen] = useState(false)
+  const { user, isAdmin, logout } = useAuth()
+  const navigate = useNavigate()
   const close = () => setOpen(false)
+
+  // Logged-in users get a link to their dashboard; admins to the admin area.
+  const accountLink = user ? { to: isAdmin ? '/admin' : '/account', label: isAdmin ? 'Admin' : 'My orders' } : null
+
+  function handleLogout() {
+    logout()
+    close()
+    navigate('/')
+  }
 
   return (
     <header className="sticky top-0 z-40 border-b border-sand bg-cream/95 backdrop-blur">
@@ -53,7 +63,7 @@ export default function Navbar() {
         </Link>
 
         {/* Desktop links */}
-        <ul className="hidden items-center gap-7 md:flex">
+        <ul className="hidden items-center gap-6 lg:flex">
           {links.map((l) => (
             <li key={l.to}>
               <NavLink to={l.to} end={l.to === '/'} className={linkClass}>
@@ -65,31 +75,50 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <CartLink onClick={close} />
-          <Link
-            to="/menu"
-            className="hidden rounded-full bg-ember px-5 py-2 text-sm font-semibold text-cream hover:bg-ember-dark md:inline-block"
-          >
-            Order now
-          </Link>
 
-        {/* Mobile menu button */}
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-expanded={open}
-          aria-label="Toggle navigation"
-          className="rounded-md p-2 md:hidden"
-        >
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-        </button>
+          <div className="hidden items-center gap-3 lg:flex">
+            {user ? (
+              <>
+                <NavLink to={accountLink.to} className={linkClass}>
+                  {accountLink.label}
+                </NavLink>
+                <button type="button" onClick={handleLogout} className="text-sm text-charcoal/60 hover:text-ember">
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <NavLink to="/login" className={linkClass}>
+                  Log in
+                </NavLink>
+                <Link
+                  to="/signup"
+                  className="rounded-full bg-ember px-5 py-2 text-sm font-semibold text-cream hover:bg-ember-dark"
+                >
+                  Sign up
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile menu button */}
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-expanded={open}
+            aria-label="Toggle navigation"
+            className="rounded-md p-2 lg:hidden"
+          >
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
         </div>
       </nav>
 
       {/* Mobile links */}
       {open && (
-        <ul className="space-y-1 border-t border-sand px-4 pb-4 pt-2 md:hidden">
+        <ul className="space-y-1 border-t border-sand px-4 pb-4 pt-2 lg:hidden">
           {links.map((l) => (
             <li key={l.to}>
               <NavLink to={l.to} end={l.to === '/'} onClick={close} className={(s) => `block py-2 ${linkClass(s)}`}>
@@ -97,6 +126,27 @@ export default function Navbar() {
               </NavLink>
             </li>
           ))}
+          <li className="border-t border-sand pt-2">
+            {user ? (
+              <div className="flex items-center justify-between">
+                <NavLink to={accountLink.to} onClick={close} className={(s) => `block py-2 ${linkClass(s)}`}>
+                  {accountLink.label}
+                </NavLink>
+                <button type="button" onClick={handleLogout} className="py-2 text-sm text-charcoal/60">
+                  Log out
+                </button>
+              </div>
+            ) : (
+              <div className="flex gap-4">
+                <NavLink to="/login" onClick={close} className={(s) => `block py-2 ${linkClass(s)}`}>
+                  Log in
+                </NavLink>
+                <NavLink to="/signup" onClick={close} className={(s) => `block py-2 ${linkClass(s)}`}>
+                  Sign up
+                </NavLink>
+              </div>
+            )}
+          </li>
         </ul>
       )}
     </header>

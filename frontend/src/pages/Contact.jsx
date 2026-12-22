@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import PageHeader from '../components/PageHeader.jsx'
+import { api } from '../api/client.js'
 
 const emptyForm = { name: '', email: '', message: '' }
 
@@ -16,20 +17,33 @@ export default function Contact() {
   const [form, setForm] = useState(emptyForm)
   const [errors, setErrors] = useState({})
   const [sent, setSent] = useState(false)
+  const [serverError, setServerError] = useState('')
+  const [busy, setBusy] = useState(false)
 
   function handleChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value })
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
+    setSent(false)
+    setServerError('')
     const found = validate(form)
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    // Phase 2: this will POST to /api/contact on the backend.
-    setSent(true)
-    setForm(emptyForm)
+    setBusy(true)
+    try {
+      // Saved in the database; the admin reads it under Admin → Messages.
+      await api('/contact', { method: 'POST', body: form })
+      setSent(true)
+      setForm(emptyForm)
+    } catch (err) {
+      setErrors(err.fieldErrors?.() ?? {})
+      setServerError(err.message)
+    } finally {
+      setBusy(false)
+    }
   }
 
   const inputClass =
@@ -65,6 +79,11 @@ export default function Contact() {
               Thank you! Your message was sent.
             </p>
           )}
+          {serverError && (
+            <p role="alert" className="rounded-lg bg-ember/10 px-3 py-2 text-ember">
+              {serverError}
+            </p>
+          )}
 
           <label className="block">
             <span className="text-sm font-medium">Name</span>
@@ -86,9 +105,10 @@ export default function Contact() {
 
           <button
             type="submit"
-            className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark"
+            disabled={busy}
+            className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark disabled:opacity-50"
           >
-            Send message
+            {busy ? 'Sending…' : 'Send message'}
           </button>
         </form>
       </section>
