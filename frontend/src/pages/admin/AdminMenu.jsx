@@ -3,41 +3,50 @@ import { Link } from 'react-router-dom'
 import DishArt from '../../components/DishArt.jsx'
 import DishForm from '../../components/admin/DishForm.jsx'
 import { useMenu } from '../../context/MenuContext.jsx'
-import { formatPrice } from '../../data/menu.js'
+import { formatPrice } from '../../utils/format.js'
 
-// Admin: create, read, update and delete dishes.
-// Phase 2 protects this page with login + the "admin" role (RBAC).
+// Admin: create, read, update and delete dishes through the API.
+// The route is admin-only in the app, and the backend checks the admin role again.
 export default function AdminMenu() {
-  const { items, categories, storageError, getCategoryName, addItem, updateItem, deleteItem } = useMenu()
+  const { items, categories, error, getCategoryName, addItem, updateItem, deleteItem } = useMenu()
   const [editing, setEditing] = useState(null) // null = closed, 'new' = add, dish = edit
   const [filter, setFilter] = useState('')
   const [notice, setNotice] = useState('')
+  const [actionError, setActionError] = useState('')
 
   const query = filter.trim().toLowerCase()
   const visible = items.filter((item) => item.name.toLowerCase().includes(query))
 
-  function handleSave(data) {
+  // Errors are thrown back to DishForm so it can show them next to the fields.
+  async function handleSave(data) {
     if (editing === 'new') {
-      const created = addItem(data)
+      const created = await addItem(data)
       setNotice(`"${created.name}" was added.`)
     } else {
-      updateItem(editing.id, data)
-      setNotice(`"${data.name}" was updated.`)
+      const updated = await updateItem(editing.id, data)
+      setNotice(`"${updated.name}" was updated.`)
     }
+    setActionError('')
     setEditing(null)
   }
 
-  function handleDelete(item) {
+  async function handleDelete(item) {
     if (!window.confirm(`Delete "${item.name}" from the menu? This cannot be undone.`)) return
-    deleteItem(item.id)
-    setNotice(`"${item.name}" was deleted.`)
+    try {
+      await deleteItem(item.id)
+      setNotice(`"${item.name}" was deleted.`)
+      setActionError('')
+    } catch (err) {
+      setActionError(err.message)
+    }
   }
 
+  const storageError = actionError || error
+
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <section>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-olive">Admin dashboard</p>
           <h1 className="text-4xl font-bold">Manage menu</h1>
           <p className="mt-1 text-charcoal/60">{items.length} dishes</p>
         </div>

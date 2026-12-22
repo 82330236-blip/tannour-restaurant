@@ -17,8 +17,12 @@ function validate(form) {
 
 // Used for both "Add dish" (no initial) and "Edit dish" (initial = the dish).
 export default function DishForm({ initial, categories, onSave, onCancel }) {
-  const [form, setForm] = useState(initial ? { ...empty, ...initial } : empty)
+  const [form, setForm] = useState(
+    initial ? { ...empty, ...initial } : { ...empty, categoryId: categories[0]?.id ?? 1 },
+  )
   const [errors, setErrors] = useState({})
+  const [serverError, setServerError] = useState('')
+  const [saving, setSaving] = useState(false)
   const [imageError, setImageError] = useState('')
   const [loadingImage, setLoadingImage] = useState(false)
 
@@ -46,22 +50,31 @@ export default function DishForm({ initial, categories, onSave, onCancel }) {
     }
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
+    setServerError('')
     const found = validate(form)
     setErrors(found)
     if (Object.keys(found).length > 0) return
 
-    onSave({
-      name: form.name.trim(),
-      categoryId: Number(form.categoryId),
-      price: Math.round(Number(form.price) * 100) / 100,
-      description: form.description.trim(),
-      isAvailable: form.isAvailable,
-      imageUrl: form.imageUrl,
-      // Keep the photo credit only if the photo was not replaced.
-      photoCredit: form.imageUrl && form.imageUrl === initial?.imageUrl ? initial.photoCredit : null,
-    })
+    setSaving(true)
+    try {
+      await onSave({
+        name: form.name.trim(),
+        categoryId: Number(form.categoryId),
+        price: Math.round(Number(form.price) * 100) / 100,
+        description: form.description.trim(),
+        isAvailable: form.isAvailable,
+        imageUrl: form.imageUrl,
+        // Keep the photo credit only if the photo was not replaced.
+        photoCredit: form.imageUrl && form.imageUrl === initial?.imageUrl ? initial.photoCredit : null,
+      })
+    } catch (err) {
+      // Show the backend's validation messages under the matching fields.
+      setErrors(err.fieldErrors?.() ?? {})
+      setServerError(err.message)
+      setSaving(false)
+    }
   }
 
   const inputClass =
@@ -70,6 +83,11 @@ export default function DishForm({ initial, categories, onSave, onCancel }) {
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
       <h2 className="text-2xl font-bold">{isEdit ? `Edit ${initial.name}` : 'Add a new dish'}</h2>
+      {serverError && (
+        <p role="alert" className="rounded-lg bg-ember/10 px-3 py-2 text-sm text-ember">
+          {serverError}
+        </p>
+      )}
 
       {/* Image */}
       <div>
@@ -159,10 +177,10 @@ export default function DishForm({ initial, categories, onSave, onCancel }) {
       <div className="flex gap-3 pt-2">
         <button
           type="submit"
-          disabled={loadingImage}
+          disabled={loadingImage || saving}
           className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark disabled:opacity-50"
         >
-          {isEdit ? 'Save changes' : 'Add dish'}
+          {saving ? 'Saving…' : isEdit ? 'Save changes' : 'Add dish'}
         </button>
         <button type="button" onClick={onCancel} className="rounded-full px-6 py-3 font-semibold ring-1 ring-sand hover:bg-sand">
           Cancel
