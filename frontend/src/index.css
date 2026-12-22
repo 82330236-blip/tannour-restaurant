@@ -1,0 +1,25 @@
+@import "tailwindcss";
+
+/* Brand colours and fonts, available as Tailwind classes
+   (e.g. bg-cream, text-ember, font-display). */
+@theme {
+  --color-cream: #fbf6ee;
+  --color-sand: #f1e6d4;
+  --color-ember: #c2410c;
+  --color-ember-dark: #9a3412;
+  --color-olive: #4d5b2a;
+  --color-charcoal: #2a2420;
+
+  --font-display: "Fraunces", Georgia, serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+body {
+  @apply bg-cream text-charcoal font-sans antialiased;
+}
+
+h1,
+h2,
+h3 {
+  @apply font-display;
+}
