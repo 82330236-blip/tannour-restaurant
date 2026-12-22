@@ -1,0 +1,40 @@
+# Render Blueprint: creates the API and its PostgreSQL database in one step.
+# Render dashboard -> New -> Blueprint -> pick this repository.
+# Render will ask for ADMIN_EMAIL and ADMIN_PASSWORD (marked sync: false).
+
+databases:
+  - name: tannour-db
+    plan: free
+    databaseName: tannour
+    user: tannour
+
+services:
+  - type: web
+    name: tannour-api
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: tannour-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "false" # the internal connection inside Render does not use SSL
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      - key: CORS_ORIGIN
+        value: https://samihouss7.github.io
+      - key: ADMIN_NAME
+        value: Tannour Admin
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
