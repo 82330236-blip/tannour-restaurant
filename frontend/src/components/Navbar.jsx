@@ -1,5 +1,28 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
+import { useCart } from '../context/CartContext.jsx'
+
+function CartLink({ onClick }) {
+  const { count } = useCart()
+  return (
+    <Link
+      to="/cart"
+      onClick={onClick}
+      aria-label={`Cart, ${count} items`}
+      className="relative rounded-full p-2 text-charcoal hover:text-ember"
+    >
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <path d="M6 7h12l-1 13H7L6 7z" />
+        <path d="M9 7a3 3 0 0 1 6 0" />
+      </svg>
+      {count > 0 && (
+        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-ember px-1 text-xs font-bold text-cream">
+          {count}
+        </span>
+      )}
+    </Link>
+  )
+}
 
 const links = [
   { to: '/', label: 'Home' },
@@ -40,12 +63,14 @@ export default function Navbar() {
           ))}
         </ul>
 
-        <Link
-          to="/menu"
-          className="hidden rounded-full bg-ember px-5 py-2 text-sm font-semibold text-cream hover:bg-ember-dark md:inline-block"
-        >
-          Order now
-        </Link>
+        <div className="flex items-center gap-2">
+          <CartLink onClick={close} />
+          <Link
+            to="/menu"
+            className="hidden rounded-full bg-ember px-5 py-2 text-sm font-semibold text-cream hover:bg-ember-dark md:inline-block"
+          >
+            Order now
+          </Link>
 
         {/* Mobile menu button */}
         <button
@@ -59,6 +84,7 @@ export default function Navbar() {
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
           </svg>
         </button>
+        </div>
       </nav>
 
       {/* Mobile links */}
