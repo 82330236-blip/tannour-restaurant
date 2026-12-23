@@ -7,58 +7,46 @@ const values = [
   { title: 'Honest prices', text: 'Generous plates at prices that let you come back every week.' },
 ]
 
-const stats = [
-  { value: '2014', label: 'Year we opened' },
-  { value: '40+', label: 'Dishes on the menu' },
-  { value: '350', label: 'Orders a day' },
-]
-
 export default function About() {
   return (
     <>
-      <PageHeader
-        title="About us"
-        subtitle="A small family kitchen that grew around one clay oven."
-      />
+      <PageHeader title="About us" arabic="قصتنا" subtitle="A small family kitchen that grew around one clay oven." />
 
-      <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-2">
-        <div className="space-y-4 text-charcoal/80">
-          <h2 className="text-3xl font-bold text-charcoal">Our story</h2>
+      <section className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-16 sm:px-6 md:grid-cols-2 md:gap-16">
+        <div className="space-y-4 text-lg text-ink/85">
+          <h2 className="text-4xl text-ink sm:text-5xl">It started with manakish</h2>
           <p>
-            Tannour started as a bakery corner in Beirut where neighbours came for hot manakish
-            before work. The oven never really cooled down, and soon we were grilling, making
-            mezza and feeding whole families at lunch.
+            Tannour began as a bakery corner in Beirut where neighbours came for hot manakish before work. The oven never
+            really cooled down, and soon we were grilling, making mezza and feeding whole families at lunch.
           </p>
           <p>
-            Today we cook the same recipes, and we added online ordering so you can skip the queue:
-            order from your phone, follow the status, and pick it up hot or have it delivered.
+            Today we cook the same recipes. You can order from your phone and follow the status, or book a table and watch
+            the bread go into the oven.
           </p>
-          <Link to="/menu" className="inline-block font-semibold text-ember hover:underline">
-            Browse the menu →
+          <Link to="/menu" className="inline-block font-semibold text-sumac underline underline-offset-4 hover:text-sumac-dark">
+            See the menu
           </Link>
         </div>
-
-        <dl className="grid grid-cols-3 gap-4 self-center">
-          {stats.map((s) => (
-            <div key={s.label} className="rounded-2xl bg-white p-5 text-center ring-1 ring-sand">
-              <dt className="text-xs text-charcoal/60">{s.label}</dt>
-              <dd className="mt-1 font-display text-2xl font-bold text-ember sm:text-3xl">{s.value}</dd>
-            </div>
-          ))}
-        </dl>
+        <figure>
+          <img src="images/zaatar-manousheh.jpg" alt="Za'atar manousheh cut into pieces" className="aspect-[4/3] w-full rounded-xl object-cover" />
+          <figcaption className="mt-2 text-xs text-ink/70">
+            Photo:{' '}
+            <a href="https://commons.wikimedia.org/wiki/File:Manaqish.jpg" target="_blank" rel="noreferrer" className="underline">
+              Mervat Salman
+            </a>
+            , CC BY-SA 4.0, via Wikimedia Commons
+          </figcaption>
+        </figure>
       </section>
 
-      <section className="bg-sand">
-        <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-          <h2 className="text-3xl font-bold">What we care about</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {values.map((v) => (
-              <article key={v.title} className="rounded-2xl bg-cream p-6">
-                <h3 className="text-xl font-bold">{v.title}</h3>
-                <p className="mt-2 text-charcoal/70">{v.text}</p>
-              </article>
-            ))}
-          </div>
+      <section className="bg-sesame">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-3">
+          {values.map((v) => (
+            <div key={v.title}>
+              <h2 className="text-3xl">{v.title}</h2>
+              <p className="mt-2 text-ink/80">{v.text}</p>
+            </div>
+          ))}
         </div>
       </section>
     </>

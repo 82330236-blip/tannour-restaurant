@@ -1,25 +1,61 @@
 @import "tailwindcss";
 
-/* Brand colours and fonts, available as Tailwind classes
-   (e.g. bg-cream, text-ember, font-display). */
+/* Colours come from the pantry: flour, sesame, thyme, sumac and lemon.
+   Lalezar and Readex Pro both contain Arabic and Latin letters, so the two
+   languages on the page look like one family. */
 @theme {
-  --color-cream: #fbf6ee;
-  --color-sand: #f1e6d4;
-  --color-ember: #c2410c;
-  --color-ember-dark: #9a3412;
-  --color-olive: #4d5b2a;
-  --color-charcoal: #2a2420;
+  --color-flour: #f6f8f1;
+  --color-sesame: #dce3d3;
+  --color-sumac: #a5173f;
+  --color-sumac-dark: #7f0f2f;
+  --color-thyme: #23412f;
+  --color-lemon: #f4c430;
+  --color-ink: #17211b;
 
-  --font-display: "Fraunces", Georgia, serif;
-  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Lalezar", "Arial Black", sans-serif;
+  --font-sans: "Readex Pro", system-ui, sans-serif;
+
+  --animate-serve: serve 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+
+  /* A plate being put on the table. */
+  @keyframes serve {
+    from {
+      opacity: 0;
+      transform: translateY(-1.5rem) scale(1.15);
+    }
+  }
 }
 
-body {
-  @apply bg-cream text-charcoal font-sans antialiased;
-}
+@layer base {
+  body {
+    @apply bg-flour text-ink font-sans antialiased;
+  }
 
-h1,
-h2,
-h3 {
-  @apply font-display;
+  /* Lalezar has one weight; never let the browser fake a bold one. */
+  h1,
+  h2,
+  h3,
+  .font-display {
+    @apply font-display leading-[1.1];
+    font-synthesis: none;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-lemon);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--color-ink);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
 }

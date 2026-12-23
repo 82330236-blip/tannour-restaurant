@@ -9,6 +9,7 @@ import Menu from './pages/Menu.jsx'
 import DishDetails from './pages/DishDetails.jsx'
 import Cart from './pages/Cart.jsx'
 import PartyPlanner from './pages/PartyPlanner.jsx'
+import BookTable from './pages/BookTable.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Account from './pages/Account.jsx'
@@ -17,6 +18,7 @@ import AdminDashboard from './pages/admin/AdminDashboard.jsx'
 import AdminOrders from './pages/admin/AdminOrders.jsx'
 import AdminMenu from './pages/admin/AdminMenu.jsx'
 import AdminMessages from './pages/admin/AdminMessages.jsx'
+import AdminReservations from './pages/admin/AdminReservations.jsx'
 import NotFound from './pages/NotFound.jsx'
 
 export default function App() {
@@ -31,6 +33,7 @@ export default function App() {
         <Route path="menu/:id" element={<DishDetails />} />
         <Route path="cart" element={<Cart />} />
         <Route path="party-planner" element={<PartyPlanner />} />
+        <Route path="book" element={<BookTable />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
 
@@ -42,6 +45,7 @@ export default function App() {
           <Route index element={<AdminDashboard />} />
           <Route path="orders" element={<AdminOrders />} />
           <Route path="menu" element={<AdminMenu />} />
+          <Route path="bookings" element={<AdminReservations />} />
           <Route path="messages" element={<AdminMessages />} />
         </Route>
 

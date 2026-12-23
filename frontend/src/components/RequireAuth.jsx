@@ -8,7 +8,7 @@ export default function RequireAuth({ role, children }) {
   const location = useLocation()
 
   if (checking) {
-    return <p className="py-24 text-center text-charcoal/60">Loading…</p>
+    return <p className="py-24 text-center text-ink/70">Loading…</p>
   }
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />
@@ -17,7 +17,7 @@ export default function RequireAuth({ role, children }) {
     return (
       <section className="mx-auto max-w-6xl px-4 py-24 text-center sm:px-6">
         <h1 className="text-4xl font-bold">Access denied</h1>
-        <p className="mt-3 text-charcoal/70">This page is only for {role}s.</p>
+        <p className="mt-3 text-ink/70">This page is only for {role}s.</p>
       </section>
     )
   }

@@ -10,14 +10,14 @@ function CartLink({ onClick }) {
       to="/cart"
       onClick={onClick}
       aria-label={`Cart, ${count} items`}
-      className="relative rounded-full p-2 text-charcoal hover:text-ember"
+      className="relative rounded-full p-2 text-ink hover:text-sumac"
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
         <path d="M6 7h12l-1 13H7L6 7z" />
         <path d="M9 7a3 3 0 0 1 6 0" />
       </svg>
       {count > 0 && (
-        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-ember px-1 text-xs font-bold text-cream">
+        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-sumac px-1 text-xs font-bold text-flour">
           {count}
         </span>
       )}
@@ -26,8 +26,8 @@ function CartLink({ onClick }) {
 }
 
 const links = [
-  { to: '/', label: 'Home' },
   { to: '/menu', label: 'Menu' },
+  { to: '/book', label: 'Book a table' },
   { to: '/party-planner', label: 'Plan a party' },
   { to: '/about', label: 'About' },
   { to: '/services', label: 'Services' },
@@ -35,7 +35,7 @@ const links = [
 ]
 
 function linkClass({ isActive }) {
-  return isActive ? 'text-ember font-semibold' : 'text-charcoal/80 hover:text-ember transition-colors'
+  return isActive ? 'text-sumac font-semibold' : 'text-ink/80 hover:text-sumac transition-colors'
 }
 
 export default function Navbar() {
@@ -45,7 +45,7 @@ export default function Navbar() {
   const close = () => setOpen(false)
 
   // Logged-in users get a link to their dashboard; admins to the admin area.
-  const accountLink = user ? { to: isAdmin ? '/admin' : '/account', label: isAdmin ? 'Admin' : 'My orders' } : null
+  const accountLink = user ? { to: isAdmin ? '/admin' : '/account', label: isAdmin ? 'Admin' : 'My account' } : null
 
   function handleLogout() {
     logout()
@@ -54,13 +54,12 @@ export default function Navbar() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-sand bg-cream/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-sesame bg-flour">
       <nav className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6">
         <Link to="/" onClick={close} className="flex items-center gap-2">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-ember font-display text-lg font-bold text-cream">
-            T
-          </span>
-          <span className="font-display text-2xl font-bold tracking-tight">Tannour</span>
+          <img src="favicon.svg" alt="" className="h-10 w-10" />
+          <span className="font-display text-3xl leading-none">Tannour</span>
+          <span lang="ar" className="font-display text-2xl leading-none text-thyme">تنّور</span>
         </Link>
 
         {/* Desktop links */}
@@ -83,7 +82,7 @@ export default function Navbar() {
                 <NavLink to={accountLink.to} className={linkClass}>
                   {accountLink.label}
                 </NavLink>
-                <button type="button" onClick={handleLogout} className="text-sm text-charcoal/60 hover:text-ember">
+                <button type="button" onClick={handleLogout} className="text-sm text-ink/70 hover:text-sumac">
                   Log out
                 </button>
               </>
@@ -94,7 +93,7 @@ export default function Navbar() {
                 </NavLink>
                 <Link
                   to="/signup"
-                  className="rounded-full bg-ember px-5 py-2 text-sm font-semibold text-cream hover:bg-ember-dark"
+                  className="rounded-lg bg-sumac px-5 py-2 text-sm font-semibold text-flour hover:bg-sumac-dark"
                 >
                   Sign up
                 </Link>
@@ -119,7 +118,7 @@ export default function Navbar() {
 
       {/* Mobile links */}
       {open && (
-        <ul className="space-y-1 border-t border-sand px-4 pb-4 pt-2 lg:hidden">
+        <ul className="space-y-1 border-t border-sesame px-4 pb-4 pt-2 lg:hidden">
           {links.map((l) => (
             <li key={l.to}>
               <NavLink to={l.to} end={l.to === '/'} onClick={close} className={(s) => `block py-2 ${linkClass(s)}`}>
@@ -127,13 +126,13 @@ export default function Navbar() {
               </NavLink>
             </li>
           ))}
-          <li className="border-t border-sand pt-2">
+          <li className="border-t border-sesame pt-2">
             {user ? (
               <div className="flex items-center justify-between">
                 <NavLink to={accountLink.to} onClick={close} className={(s) => `block py-2 ${linkClass(s)}`}>
                   {accountLink.label}
                 </NavLink>
-                <button type="button" onClick={handleLogout} className="py-2 text-sm text-charcoal/60">
+                <button type="button" onClick={handleLogout} className="py-2 text-sm text-ink/70">
                   Log out
                 </button>
               </div>

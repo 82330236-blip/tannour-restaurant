@@ -58,20 +58,20 @@ export default function AdminOrders() {
   })
 
   const chip = (selected) =>
-    `whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium capitalize ${
-      selected ? 'bg-ember text-cream' : 'bg-white ring-1 ring-sand hover:bg-sand'
+    `whitespace-nowrap rounded-lg px-4 py-2 text-sm font-medium capitalize ${
+      selected ? 'bg-sumac text-flour' : 'bg-white ring-1 ring-sesame hover:bg-sesame'
     }`
 
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-4xl font-bold">Orders</h1>
-        <button type="button" onClick={load} className="text-sm font-semibold text-ember hover:underline">
+        <button type="button" onClick={load} className="text-sm font-semibold text-sumac hover:underline">
           Refresh
         </button>
       </div>
 
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 py-1 sm:mx-0 sm:px-1">
         {filters.map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)} className={chip(filter === f)}>
             {f}
@@ -79,12 +79,12 @@ export default function AdminOrders() {
         ))}
       </div>
 
-      {error && <p role="alert" className="mt-6 rounded-lg bg-ember/10 px-4 py-3 text-ember">{error}</p>}
+      {error && <p role="alert" className="mt-6 rounded-lg bg-sumac/10 px-4 py-3 text-sumac">{error}</p>}
 
       {loading ? (
-        <p className="py-16 text-center text-charcoal/60">Loading orders…</p>
+        <p className="py-16 text-center text-ink/70">Loading orders…</p>
       ) : visible.length === 0 ? (
-        <p className="py-16 text-center text-charcoal/60">No orders here.</p>
+        <p className="py-16 text-center text-ink/70">No orders here.</p>
       ) : (
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {visible.map((order) => {
@@ -102,7 +102,7 @@ export default function AdminOrders() {
                         type="button"
                         disabled={busy}
                         onClick={() => setStatus(order, next.status)}
-                        className="rounded-full bg-ember px-4 py-2 text-sm font-semibold text-cream hover:bg-ember-dark disabled:opacity-50"
+                        className="rounded-lg bg-sumac px-4 py-2 text-sm font-semibold text-flour hover:bg-sumac-dark disabled:opacity-50"
                       >
                         {next.label}
                       </button>
@@ -110,7 +110,7 @@ export default function AdminOrders() {
                         type="button"
                         disabled={busy}
                         onClick={() => setStatus(order, 'cancelled')}
-                        className="rounded-full px-4 py-2 text-sm font-semibold text-charcoal/70 ring-1 ring-sand hover:bg-sand disabled:opacity-50"
+                        className="rounded-lg px-4 py-2 text-sm font-semibold text-ink/70 ring-1 ring-sesame hover:bg-sesame disabled:opacity-50"
                       >
                         Cancel
                       </button>

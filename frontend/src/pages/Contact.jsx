@@ -47,40 +47,40 @@ export default function Contact() {
   }
 
   const inputClass =
-    'mt-1 w-full rounded-lg border border-sand bg-white px-3 py-2 outline-none focus:border-ember focus:ring-2 focus:ring-ember/20'
+    'mt-1 w-full rounded-lg border border-ink/20 bg-white px-3 py-2 focus:border-sumac'
 
   return (
     <>
-      <PageHeader title="Contact" subtitle="Questions, catering requests or feedback: we read everything." />
+      <PageHeader title="Contact" arabic="تواصل معنا" subtitle="Questions, catering requests or feedback: we read everything." />
 
       <section className="mx-auto grid max-w-6xl gap-10 px-4 py-16 sm:px-6 md:grid-cols-5">
         <div className="space-y-6 md:col-span-2">
           <div>
             <h2 className="text-xl font-bold">Visit us</h2>
-            <p className="mt-1 text-charcoal/70">Hamra Street, Beirut, Lebanon</p>
+            <p className="mt-1 text-ink/70">Hamra Street, Beirut, Lebanon</p>
           </div>
           <div>
             <h2 className="text-xl font-bold">Call us</h2>
-            <p className="mt-1 text-charcoal/70">+961 1 000 000</p>
+            <p className="mt-1 text-ink/70">+961 1 000 000</p>
           </div>
           <div>
             <h2 className="text-xl font-bold">Opening hours</h2>
-            <p className="mt-1 text-charcoal/70">Every day, 11:00 to 23:00</p>
+            <p className="mt-1 text-ink/70">Every day, 11:00 to 23:00</p>
           </div>
         </div>
 
         <form
           onSubmit={handleSubmit}
           noValidate
-          className="space-y-4 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-sand md:col-span-3"
+          className="space-y-4 rounded-xl bg-white p-6 ring-1 ring-sesame md:col-span-3"
         >
           {sent && (
-            <p role="status" className="rounded-lg bg-olive/10 px-3 py-2 text-olive">
+            <p role="status" className="rounded-lg bg-thyme/10 px-3 py-2 text-thyme">
               Thank you! Your message was sent.
             </p>
           )}
           {serverError && (
-            <p role="alert" className="rounded-lg bg-ember/10 px-3 py-2 text-ember">
+            <p role="alert" className="rounded-lg bg-sumac/10 px-3 py-2 text-sumac">
               {serverError}
             </p>
           )}
@@ -88,25 +88,25 @@ export default function Contact() {
           <label className="block">
             <span className="text-sm font-medium">Name</span>
             <input name="name" value={form.name} onChange={handleChange} className={inputClass} />
-            {errors.name && <span className="text-sm text-ember">{errors.name}</span>}
+            {errors.name && <span className="text-sm text-sumac">{errors.name}</span>}
           </label>
 
           <label className="block">
             <span className="text-sm font-medium">Email</span>
             <input name="email" type="email" value={form.email} onChange={handleChange} className={inputClass} />
-            {errors.email && <span className="text-sm text-ember">{errors.email}</span>}
+            {errors.email && <span className="text-sm text-sumac">{errors.email}</span>}
           </label>
 
           <label className="block">
             <span className="text-sm font-medium">Message</span>
             <textarea name="message" rows="5" value={form.message} onChange={handleChange} className={inputClass} />
-            {errors.message && <span className="text-sm text-ember">{errors.message}</span>}
+            {errors.message && <span className="text-sm text-sumac">{errors.message}</span>}
           </label>
 
           <button
             type="submit"
             disabled={busy}
-            className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark disabled:opacity-50"
+            className="rounded-lg bg-sumac px-6 py-3 font-semibold text-flour hover:bg-sumac-dark disabled:opacity-50"
           >
             {busy ? 'Sending…' : 'Send message'}
           </button>

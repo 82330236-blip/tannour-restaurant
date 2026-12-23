@@ -34,12 +34,17 @@ export function AuthProvider({ children }) {
       return data.user
     }
 
+    async function updateProfile(form) {
+      const data = await api('/auth/me', { method: 'PATCH', body: form })
+      setUser(data.user)
+    }
+
     function logout() {
       setToken(null)
       setUser(null)
     }
 
-    return { user, checking, isAdmin: user?.role === 'admin', login, signup, logout }
+    return { user, checking, isAdmin: user?.role === 'admin', login, signup, updateProfile, logout }
   }, [user, checking])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

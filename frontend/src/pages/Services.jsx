@@ -2,59 +2,28 @@ import { Link } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 
 const services = [
-  {
-    title: 'Online ordering',
-    text: 'Order from the menu, pay on pickup or delivery, and follow every step from "pending" to "ready".',
-    cta: { to: '/menu', label: 'Start an order' },
-  },
-  {
-    title: 'Delivery',
-    text: 'We deliver within 5 km of the restaurant. Most orders arrive in 30 to 45 minutes.',
-  },
-  {
-    title: 'Takeaway',
-    text: 'Order ahead and pick it up at the counter, no waiting in line.',
-  },
-  {
-    title: 'Dine-in',
-    text: 'Sixty seats around the open kitchen, so you can watch the bread go into the oven.',
-  },
-  {
-    title: 'Party planner',
-    text: 'Having guests? Our AI planner suggests the dishes and quantities for your table. For very large events, contact us for a quote.',
-    cta: { to: '/party-planner', label: 'Plan a party' },
-  },
-  {
-    title: 'Order tracking',
-    text: 'Your account keeps your order history, so you can see past orders and reorder your favourites.',
-  },
+  { title: 'Online ordering', text: 'Order from the menu and follow every step until your food is ready.', cta: { to: '/menu', label: 'Order food' } },
+  { title: 'Pickup and delivery', text: 'Collect your order at the counter, or have it delivered within 5 km of the restaurant. You pay in cash.', cta: { to: '/menu', label: 'See the menu' } },
+  { title: 'Eating here', text: 'Sixty seats around the open kitchen. Choose a day and time, and see at once which tables are free.', cta: { to: '/book', label: 'Book a table' } },
+  { title: 'Party planner', text: 'Having guests? Our AI planner suggests the dishes and quantities for your table.', cta: { to: '/party-planner', label: 'Plan a party' } },
+  { title: 'Your account', text: 'See your past orders, order them again in one tap, and review the dishes you tried.', cta: { to: '/account', label: 'Open my account' } },
+  { title: 'Large events', text: 'For weddings, office lunches or more than 12 guests at the restaurant, ask us for a quote.', cta: { to: '/contact', label: 'Contact us' } },
 ]
 
 export default function Services() {
   return (
     <>
-      <PageHeader
-        title="Services"
-        subtitle="However you want to eat with us, we have a way to make it easy."
-      />
+      <PageHeader title="Services" arabic="خدماتنا" subtitle="Eat at home, at your party or with us." />
 
-      <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {services.map((s, i) => (
-            <article
-              key={s.title}
-              className="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-sand"
-            >
-              <span className="font-display text-sm font-bold text-ember">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <h2 className="mt-2 text-xl font-bold">{s.title}</h2>
-              <p className="mt-2 flex-1 text-charcoal/70">{s.text}</p>
-              {s.cta && (
-                <Link to={s.cta.to} className="mt-4 font-semibold text-ember hover:underline">
-                  {s.cta.label} →
-                </Link>
-              )}
+      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6">
+        <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+          {services.map((s) => (
+            <article key={s.title} className="flex flex-col border-t-4 border-thyme pt-4">
+              <h2 className="text-3xl">{s.title}</h2>
+              <p className="mt-2 flex-1 text-ink/80">{s.text}</p>
+              <Link to={s.cta.to} className="mt-4 w-fit py-1 font-semibold text-sumac underline underline-offset-4 hover:text-sumac-dark">
+                {s.cta.label}
+              </Link>
             </article>
           ))}
         </div>

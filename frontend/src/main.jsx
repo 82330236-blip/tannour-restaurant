@@ -5,6 +5,7 @@ import './index.css'
 import App from './App.jsx'
 import { CartProvider } from './context/CartContext.jsx'
 import { MenuProvider } from './context/MenuContext.jsx'
+import { FavouritesProvider } from './context/FavouritesContext.jsx'
 import { AuthProvider } from './context/AuthContext.jsx'
 
 // HashRouter (URLs like /#/menu) is used because GitHub Pages
@@ -14,9 +15,11 @@ createRoot(document.getElementById('root')).render(
     <HashRouter>
       <AuthProvider>
         <MenuProvider>
-          <CartProvider>
-            <App />
-          </CartProvider>
+          <FavouritesProvider>
+            <CartProvider>
+              <App />
+            </CartProvider>
+          </FavouritesProvider>
         </MenuProvider>
       </AuthProvider>
     </HashRouter>

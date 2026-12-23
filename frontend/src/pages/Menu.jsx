@@ -1,104 +1,102 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
-import DishArt from '../components/DishArt.jsx'
-import { useCart } from '../context/CartContext.jsx'
+import DishCard from '../components/DishCard.jsx'
+import { Heart } from '../components/Icons.jsx'
+import { useAuth } from '../context/AuthContext.jsx'
+import { useFavourites } from '../context/FavouritesContext.jsx'
 import { useMenu } from '../context/MenuContext.jsx'
-import { formatPrice } from '../utils/format.js'
+
+const sorters = {
+  menu: { label: 'Menu order', compare: () => 0 },
+  rating: { label: 'Best rated', compare: (a, b) => (b.rating ?? 0) - (a.rating ?? 0) },
+  low: { label: 'Price: low to high', compare: (a, b) => a.price - b.price },
+  high: { label: 'Price: high to low', compare: (a, b) => b.price - a.price },
+}
 
 export default function Menu() {
-  const [activeCategory, setActiveCategory] = useState(0) // 0 = all
+  // The filter lives in the address, so links like /menu?show=3 work and Back restores it.
+  // "show" is a category id, "saved" for favourites, or nothing for the whole menu.
+  const [params, setParams] = useSearchParams()
+  const show = params.get('show') ?? ''
   const [search, setSearch] = useState('')
-  const { addItem } = useCart()
-  const { categories, items: menuItems, getCategoryName, loading, error, reload } = useMenu()
+  const [sort, setSort] = useState('menu')
+  const { user } = useAuth()
+  const { isFavourite } = useFavourites()
+  const { categories, items: menuItems, loading, error, reload } = useMenu()
 
   const query = search.trim().toLowerCase()
-  const visible = menuItems.filter((item) => {
-    const inCategory = activeCategory === 0 || item.categoryId === activeCategory
-    const matches =
-      item.name.toLowerCase().includes(query) || item.description.toLowerCase().includes(query)
-    return inCategory && matches
-  })
+  const visible = menuItems
+    .filter((item) => {
+      if (show === 'saved' && !isFavourite(item.id)) return false
+      if (show && show !== 'saved' && item.categoryId !== Number(show)) return false
+      return [item.name, item.nameAr ?? '', item.description].some((text) => text.toLowerCase().includes(query))
+    })
+    .sort(sorters[sort].compare)
 
-  const chip = (selected) =>
-    `whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium transition-colors ${
-      selected ? 'bg-ember text-cream' : 'bg-white ring-1 ring-sand hover:bg-sand'
-    }`
+  const chip = (value, content) => (
+    <button
+      key={value}
+      type="button"
+      aria-pressed={show === value}
+      onClick={() => setParams(value ? { show: value } : {}, { replace: true })}
+      className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium ${
+        show === value ? 'bg-thyme text-flour' : 'bg-white ring-1 ring-sesame hover:bg-sesame'
+      }`}
+    >
+      {content}
+    </button>
+  )
 
   return (
     <>
-      <PageHeader title="Menu" subtitle="Everything is made to order. Tap a dish for details." />
+      <PageHeader title="Menu" arabic="المنيو" subtitle="Everything is made to order." />
 
-      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="-mx-4 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 pb-1 md:mx-0 md:px-0">
-            <button type="button" className={chip(activeCategory === 0)} onClick={() => setActiveCategory(0)}>
-              All
-            </button>
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                type="button"
-                className={chip(activeCategory === c.id)}
-                onClick={() => setActiveCategory(c.id)}
-              >
-                {c.name}
-              </button>
-            ))}
-          </div>
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          {chip('', 'All')}
+          {categories.map((c) => chip(String(c.id), c.name))}
+          {user && chip('saved', <><Heart filled className="h-4 w-4" /> Favourites</>)}
+        </div>
 
+        <div className="mt-4 flex gap-3">
           <input
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search dishes…"
+            placeholder="Search in English or Arabic"
             aria-label="Search dishes"
-            className="w-full rounded-full border border-sand bg-white px-4 py-2 outline-none focus:border-ember md:w-64"
+            className="h-11 min-w-0 flex-1 rounded-lg border border-ink/20 bg-white px-4 sm:max-w-sm"
           />
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort dishes"
+            className="h-11 w-36 rounded-lg border border-ink/20 bg-white px-3 text-sm sm:ml-auto sm:w-auto"
+          >
+            {Object.entries(sorters).map(([value, s]) => (
+              <option key={value} value={value}>{s.label}</option>
+            ))}
+          </select>
         </div>
 
         {loading ? (
-          <p className="py-16 text-center text-charcoal/60">Loading the menu…</p>
+          <p className="py-16 text-center text-ink/70">Loading the menu…</p>
         ) : error ? (
           <div role="alert" className="py-16 text-center">
-            <p className="text-ember">{error}</p>
-            <p className="mt-1 text-sm text-charcoal/60">The server may be waking up, which can take up to a minute.</p>
-            <button type="button" onClick={reload} className="mt-4 rounded-full bg-ember px-6 py-2 font-semibold text-cream">
+            <p className="text-sumac">{error}</p>
+            <p className="mt-1 text-sm text-ink/70">The server may be waking up, which can take up to a minute.</p>
+            <button type="button" onClick={reload} className="mt-4 rounded-lg bg-sumac px-6 py-3 font-semibold text-white">
               Try again
             </button>
           </div>
         ) : visible.length === 0 ? (
-          <p className="py-16 text-center text-charcoal/60">No dishes match your search.</p>
+          <p className="py-16 text-center text-ink/70">
+            {show === 'saved' && !query ? 'Tap the heart on a dish to save it here.' : 'No dishes match. Try another word or category.'}
+          </p>
         ) : (
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {visible.map((item) => {
-              const category = getCategoryName(item.categoryId)
-              return (
-                <article key={item.id} className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-sand">
-                  <Link to={`/menu/${item.id}`}>
-                    <DishArt name={item.name} category={category} imageUrl={item.imageUrl} className="h-48" />
-                  </Link>
-                  <div className="flex flex-1 flex-col p-5">
-                    <p className="text-xs font-semibold uppercase tracking-wider text-olive">{category}</p>
-                    <div className="mt-1 flex items-start justify-between gap-3">
-                      <Link to={`/menu/${item.id}`} className="text-lg font-bold hover:text-ember">
-                        {item.name}
-                      </Link>
-                      <span className="font-semibold text-ember">{formatPrice(item.price)}</span>
-                    </div>
-                    <p className="mt-2 flex-1 text-sm text-charcoal/70">{item.description}</p>
-                    <button
-                      type="button"
-                      onClick={() => addItem(item)}
-                      disabled={!item.isAvailable}
-                      className="mt-4 rounded-full bg-charcoal px-4 py-2 text-sm font-semibold text-cream hover:bg-ember disabled:cursor-not-allowed disabled:bg-charcoal/30"
-                    >
-                      {item.isAvailable ? 'Add to cart' : 'Not available today'}
-                    </button>
-                  </div>
-                </article>
-              )
-            })}
+            {visible.map((dish) => <DishCard key={dish.id} dish={dish} />)}
           </div>
         )}
       </section>

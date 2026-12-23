@@ -34,7 +34,7 @@ const emptyForm = {
 }
 
 const primaryButton =
-  'block w-full rounded-full bg-ember px-6 py-3 text-center font-semibold text-cream hover:bg-ember-dark disabled:opacity-50'
+  'block w-full rounded-lg bg-sumac px-6 py-3 text-center font-semibold text-flour hover:bg-sumac-dark disabled:opacity-50'
 
 export default function PartyPlanner() {
   const { user } = useAuth()
@@ -101,10 +101,11 @@ export default function PartyPlanner() {
     <>
       <PageHeader
         title="Plan a party"
+        arabic="عندك عزيمة؟"
         subtitle="Having guests? Tell us who is coming, and our AI planner will suggest what to order and how much."
       />
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-5">
-        <form onSubmit={handleSubmit} noValidate className="h-fit space-y-5 rounded-2xl bg-white p-6 ring-1 ring-sand lg:col-span-2">
+        <form onSubmit={handleSubmit} noValidate className="h-fit space-y-5 rounded-xl bg-white p-6 ring-1 ring-sesame lg:col-span-2">
           <FormField label="Occasion">
             <select name="occasion" value={form.occasion} onChange={handleChange} className={inputClass}>
               {occasions.map((o) => (
@@ -127,8 +128,8 @@ export default function PartyPlanner() {
               {appetites.map((a) => (
                 <label
                   key={a.value}
-                  className={`cursor-pointer rounded-lg px-2 py-2 text-center text-sm font-semibold ring-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ember ${
-                    form.appetite === a.value ? 'bg-ember text-cream ring-ember' : 'ring-sand hover:bg-sand'
+                  className={`cursor-pointer rounded-lg px-2 py-2 text-center text-sm font-semibold ring-1 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sumac ${
+                    form.appetite === a.value ? 'bg-sumac text-flour ring-sumac' : 'ring-sesame hover:bg-sesame'
                   }`}
                 >
                   <input
@@ -148,7 +149,7 @@ export default function PartyPlanner() {
           <div className="flex gap-6">
             {['drinks', 'desserts'].map((name) => (
               <label key={name} className="flex items-center gap-2 text-sm font-medium capitalize">
-                <input type="checkbox" name={name} checked={form[name]} onChange={handleChange} className="h-4 w-4 accent-ember" />
+                <input type="checkbox" name={name} checked={form[name]} onChange={handleChange} className="h-4 w-4 accent-sumac" />
                 {name}
               </label>
             ))}
@@ -168,7 +169,7 @@ export default function PartyPlanner() {
           />
 
           {message && (
-            <p role="alert" className="rounded-lg bg-ember/10 px-3 py-2 text-sm text-ember">
+            <p role="alert" className="rounded-lg bg-sumac/10 px-3 py-2 text-sm text-sumac">
               {message}
             </p>
           )}
@@ -182,7 +183,7 @@ export default function PartyPlanner() {
               Log in to use the planner
             </Link>
           )}
-          <p className="text-xs text-charcoal/60">
+          <p className="text-xs text-ink/70">
             Your answers and our menu are sent to Google Gemini. Your name, email and phone are not, so please leave
             personal details out of the notes.
           </p>
@@ -192,9 +193,9 @@ export default function PartyPlanner() {
           {plan ? (
             <PlanResult plan={plan} onQuantity={setQuantity} onAddToCart={addPlanToCart} dimmed={busy} />
           ) : (
-            <div className="rounded-2xl border border-dashed border-charcoal/20 p-8">
+            <div className="rounded-xl border border-dashed border-ink/20 p-8">
               <h2 className="text-2xl font-bold">{busy ? 'Planning your table…' : 'Your suggested order appears here'}</h2>
-              <p className="mt-2 text-charcoal/70">
+              <p className="mt-2 text-ink/70">
                 {busy
                   ? 'This usually takes a few seconds.'
                   : 'You can change every quantity before anything goes into your cart.'}

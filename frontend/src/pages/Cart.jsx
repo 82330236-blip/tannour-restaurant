@@ -1,8 +1,11 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
+import DishArt from '../components/DishArt.jsx'
+import QuantityStepper from '../components/QuantityStepper.jsx'
 import FormField from '../components/FormField.jsx'
 import { useCart } from '../context/CartContext.jsx'
+import { useMenu } from '../context/MenuContext.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { api } from '../api/client.js'
 import { formatPrice } from '../utils/format.js'
@@ -17,8 +20,12 @@ function validateCheckout(form) {
 export default function Cart() {
   const { items, total, updateQuantity, removeItem, clearCart } = useCart()
   const { user } = useAuth()
+  const { getItem } = useMenu()
+  const skipped = useLocation().state?.skipped ?? [] // set by "Order again"
   const navigate = useNavigate()
-  const [form, setForm] = useState({ orderType: 'pickup', phone: user?.phone || '', address: '', notes: '' })
+  const [form, setForm] = useState({ orderType: 'pickup', phone: null, address: '', notes: '' })
+  // Until the customer types, show the number saved in their profile (it can arrive after the page).
+  const phone = form.phone ?? user?.phone ?? ''
   const [errors, setErrors] = useState({})
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
@@ -28,7 +35,7 @@ export default function Cart() {
   async function placeOrder(e) {
     e.preventDefault()
     setMessage('')
-    const found = validateCheckout(form)
+    const found = validateCheckout({ ...form, phone })
     setErrors(found)
     if (Object.keys(found).length) return
 
@@ -40,7 +47,7 @@ export default function Cart() {
         body: {
           items: items.map((line) => ({ menuItemId: line.id, quantity: line.quantity })),
           orderType: form.orderType,
-          phone: form.phone.trim(),
+          phone: phone.trim(),
           ...(form.orderType === 'delivery' ? { address: form.address.trim() } : {}),
           ...(form.notes.trim() ? { notes: form.notes.trim() } : {}),
         },
@@ -58,12 +65,12 @@ export default function Cart() {
   if (items.length === 0) {
     return (
       <>
-        <PageHeader title="Your cart" />
+        <PageHeader title="Your cart" arabic="السلة" />
         <section className="mx-auto max-w-6xl px-4 py-20 text-center sm:px-6">
-          <p className="text-charcoal/70">Your cart is empty.</p>
+          <p className="text-ink/70">Your cart is empty.</p>
           <Link
             to="/menu"
-            className="mt-6 inline-block rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark"
+            className="mt-6 inline-block rounded-lg bg-sumac px-6 py-3 font-semibold text-flour hover:bg-sumac-dark"
           >
             Browse the menu
           </Link>
@@ -74,81 +81,67 @@ export default function Cart() {
 
   return (
     <>
-      <PageHeader title="Your cart" />
+      <PageHeader title="Your cart" arabic="السلة" />
       <section className="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:px-6 lg:grid-cols-3">
         <div className="space-y-3 lg:col-span-2">
-          <ul className="divide-y divide-sand rounded-2xl bg-white ring-1 ring-sand">
+          {skipped.length > 0 && (
+            <p role="status" className="rounded-lg bg-lemon px-4 py-3">Not available today, so not added: {skipped.join(', ')}.</p>
+          )}
+          <ul className="divide-y divide-sesame rounded-xl bg-white ring-1 ring-sesame">
             {items.map((line) => (
               <li key={line.id} className="flex flex-wrap items-center gap-4 p-4 sm:flex-nowrap">
+                <DishArt name={line.name} nameAr={getItem(line.id)?.nameAr} imageUrl={getItem(line.id)?.imageUrl} className="h-14 w-14 shrink-0 rounded-full" />
                 <div className="min-w-0 flex-1">
-                  <Link to={`/menu/${line.id}`} className="font-semibold hover:text-ember">
+                  <Link to={`/menu/${line.id}`} className="font-semibold hover:text-sumac">
                     {line.name}
                   </Link>
-                  <p className="text-sm text-charcoal/60">{formatPrice(line.price)} each</p>
+                  <p className="text-sm text-ink/70">{formatPrice(line.price)} each</p>
                 </div>
 
-                <div className="flex items-center rounded-full ring-1 ring-sand">
-                  <button
-                    type="button"
-                    aria-label={`Decrease ${line.name}`}
-                    onClick={() => updateQuantity(line.id, line.quantity - 1)}
-                    className="h-9 w-9"
-                  >
-                    −
-                  </button>
-                  <span className="w-6 text-center text-sm font-semibold">{line.quantity}</span>
-                  <button
-                    type="button"
-                    aria-label={`Increase ${line.name}`}
-                    onClick={() => updateQuantity(line.id, Math.min(50, line.quantity + 1))}
-                    className="h-9 w-9"
-                  >
-                    +
-                  </button>
-                </div>
+                <QuantityStepper name={line.name} value={line.quantity} onChange={(n) => updateQuantity(line.id, n)} />
 
                 <span className="w-20 text-right font-semibold">{formatPrice(line.price * line.quantity)}</span>
 
                 <button
                   type="button"
                   onClick={() => removeItem(line.id)}
-                  className="text-sm text-charcoal/50 hover:text-ember"
+                  className="text-sm text-ink/70 hover:text-sumac"
                 >
                   Remove
                 </button>
               </li>
             ))}
           </ul>
-          <button type="button" onClick={clearCart} className="text-sm text-charcoal/60 hover:text-ember">
+          <button type="button" onClick={clearCart} className="text-sm text-ink/70 hover:text-sumac">
             Clear cart
           </button>
         </div>
 
-        <aside className="h-fit space-y-4 rounded-2xl bg-white p-6 ring-1 ring-sand">
+        <aside className="h-fit space-y-4 rounded-xl bg-white p-6 ring-1 ring-sesame">
           <h2 className="text-xl font-bold">Checkout</h2>
-          <div className="flex justify-between border-b border-sand pb-4">
+          <div className="flex justify-between border-b border-sesame pb-4">
             <span>Total</span>
-            <span className="text-xl font-bold text-ember">{formatPrice(total)}</span>
+            <span className="text-xl font-bold text-sumac">{formatPrice(total)}</span>
           </div>
 
           {!user ? (
             <div className="space-y-3">
-              <p className="text-sm text-charcoal/70">Log in or create an account to place your order.</p>
+              <p className="text-sm text-ink/70">Log in or create an account to place your order.</p>
               <Link
                 to="/login"
                 state={{ from: '/cart' }}
-                className="block rounded-full bg-ember px-6 py-3 text-center font-semibold text-cream hover:bg-ember-dark"
+                className="block rounded-lg bg-sumac px-6 py-3 text-center font-semibold text-flour hover:bg-sumac-dark"
               >
                 Log in to checkout
               </Link>
-              <Link to="/signup" state={{ from: '/cart' }} className="block text-center text-sm font-semibold text-ember hover:underline">
+              <Link to="/signup" state={{ from: '/cart' }} className="block text-center text-sm font-semibold text-sumac hover:underline">
                 Create an account
               </Link>
             </div>
           ) : (
             <form onSubmit={placeOrder} noValidate className="space-y-4">
               {message && (
-                <p role="alert" className="rounded-lg bg-ember/10 px-3 py-2 text-sm text-ember">
+                <p role="alert" className="rounded-lg bg-sumac/10 px-3 py-2 text-sm text-sumac">
                   {message}
                 </p>
               )}
@@ -160,7 +153,7 @@ export default function Cart() {
                     <label
                       key={type}
                       className={`cursor-pointer rounded-lg px-3 py-2 text-center text-sm font-semibold capitalize ring-1 ${
-                        form.orderType === type ? 'bg-ember text-cream ring-ember' : 'ring-sand hover:bg-sand'
+                        form.orderType === type ? 'bg-sumac text-flour ring-sumac' : 'ring-sesame hover:bg-sesame'
                       }`}
                     >
                       <input
@@ -177,7 +170,7 @@ export default function Cart() {
                 </div>
               </fieldset>
 
-              <FormField label="Phone" name="phone" type="tel" value={form.phone} onChange={handleChange} error={errors.phone} />
+              <FormField label="Phone" name="phone" type="tel" value={phone} onChange={handleChange} error={errors.phone} />
               {form.orderType === 'delivery' && (
                 <FormField label="Delivery address" name="address" value={form.address} onChange={handleChange} error={errors.address} />
               )}
@@ -186,11 +179,11 @@ export default function Cart() {
               <button
                 type="submit"
                 disabled={busy}
-                className="w-full rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark disabled:opacity-50"
+                className="w-full rounded-lg bg-sumac px-6 py-3 font-semibold text-flour hover:bg-sumac-dark disabled:opacity-50"
               >
                 {busy ? 'Placing order…' : `Place order · ${formatPrice(total)}`}
               </button>
-              <p className="text-xs text-charcoal/50">Pay in cash on pickup or delivery.</p>
+              <p className="text-xs text-ink/70">Pay in cash on pickup or delivery.</p>
             </form>
           )}
         </aside>

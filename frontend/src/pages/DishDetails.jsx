@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DishArt from '../components/DishArt.jsx'
+import DishCard from '../components/DishCard.jsx'
+import FavouriteButton from '../components/FavouriteButton.jsx'
+import QuantityStepper from '../components/QuantityStepper.jsx'
+import Reviews from '../components/Reviews.jsx'
+import { RatingSummary } from '../components/Rating.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useMenu } from '../context/MenuContext.jsx'
 import { formatPrice } from '../utils/format.js'
@@ -8,55 +13,54 @@ import { formatPrice } from '../utils/format.js'
 // Dynamic page: the dish id comes from the URL, e.g. /#/menu/9
 export default function DishDetails() {
   const { id } = useParams()
-  const { items: menuItems, getItem, getCategoryName, loading } = useMenu()
+  const { getItem, loading } = useMenu()
   const dish = getItem(id)
-  const { addItem } = useCart()
-  const [quantity, setQuantity] = useState(1)
-  const [added, setAdded] = useState(false)
 
-  if (loading) {
-    return <p className="py-24 text-center text-charcoal/60">Loading…</p>
-  }
+  if (loading) return <p className="py-24 text-center text-ink/70">Loading…</p>
 
   if (!dish) {
     return (
       <section className="mx-auto max-w-6xl px-4 py-24 text-center sm:px-6">
-        <h1 className="text-4xl font-bold">Dish not found</h1>
-        <Link to="/menu" className="mt-6 inline-block font-semibold text-ember hover:underline">
-          ← Back to the menu
+        <h1 className="text-5xl">Dish not found</h1>
+        <Link to="/menu" className="mt-6 inline-block font-semibold text-sumac hover:underline">
+          Back to the menu
         </Link>
       </section>
     )
   }
+  // The key resets the quantity when the visitor opens another dish.
+  return <Dish key={dish.id} dish={dish} />
+}
+
+function Dish({ dish }) {
+  const { items: menuItems, getCategoryName, reload } = useMenu()
+  const { addItem } = useCart()
+  const [quantity, setQuantity] = useState(1)
+  const [added, setAdded] = useState(0) // how many were just added
 
   const category = getCategoryName(dish.categoryId)
-  const related = menuItems
-    .filter((item) => item.categoryId === dish.categoryId && item.id !== dish.id)
-    .slice(0, 3)
+  const related = menuItems.filter((item) => item.categoryId === dish.categoryId && item.id !== dish.id).slice(0, 3)
 
   function handleAdd() {
     addItem(dish, quantity)
-    setAdded(true)
+    setAdded(quantity)
+    setQuantity(1)
   }
 
   return (
-    <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <Link to="/menu" className="text-sm font-semibold text-ember hover:underline">
-        ← Back to the menu
+    <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+      <Link to={`/menu?show=${dish.categoryId}`} className="text-sm font-semibold text-sumac hover:underline">
+        ← {category}
       </Link>
 
-      <div className="mt-6 grid gap-10 md:grid-cols-2">
-        <figure>
-          <DishArt
-            name={dish.name}
-            category={category}
-            imageUrl={dish.imageUrl}
-            className="aspect-[4/3] rounded-3xl"
-          />
+      <div className="mt-4 grid gap-8 md:grid-cols-2 md:gap-12">
+        <figure className="relative">
+          <DishArt name={dish.name} nameAr={dish.nameAr} imageUrl={dish.imageUrl} className="aspect-[4/3] rounded-xl" />
+          <FavouriteButton dish={dish} className="absolute right-3 top-3" />
           {dish.imageUrl && dish.photoCredit && (
-            <figcaption className="mt-2 text-xs text-charcoal/50">
+            <figcaption className="mt-2 text-xs text-ink/70">
               Photo:{' '}
-              <a href={dish.photoCredit.source} target="_blank" rel="noreferrer" className="underline hover:text-ember">
+              <a href={dish.photoCredit.source} target="_blank" rel="noreferrer" className="underline hover:text-sumac">
                 {dish.photoCredit.author}
               </a>
               , {dish.photoCredit.licence}, via Wikimedia Commons
@@ -65,65 +69,42 @@ export default function DishDetails() {
         </figure>
 
         <div>
-          <p className="text-sm font-semibold uppercase tracking-wider text-olive">{category}</p>
-          <h1 className="mt-2 text-4xl font-bold">{dish.name}</h1>
-          <p className="mt-3 text-2xl font-semibold text-ember">{formatPrice(dish.price)}</p>
-          <p className="mt-4 text-charcoal/75">{dish.description}</p>
+          {dish.nameAr && <p lang="ar" dir="rtl" className="w-fit font-display text-4xl text-thyme">{dish.nameAr}</p>}
+          <h1 className="text-5xl sm:text-6xl">{dish.name}</h1>
+          <div className="mt-3 flex items-center gap-4">
+            <span className="text-2xl font-semibold">{formatPrice(dish.price)}</span>
+            <RatingSummary rating={dish.rating} count={dish.reviewCount} />
+          </div>
+          <p className="mt-4 text-lg text-ink/80">{dish.description}</p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <div className="flex items-center rounded-full ring-1 ring-sand">
-              <button
-                type="button"
-                aria-label="Decrease quantity"
-                onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                className="h-11 w-11 text-xl"
-              >
-                −
-              </button>
-              <span className="w-8 text-center font-semibold">{quantity}</span>
-              <button
-                type="button"
-                aria-label="Increase quantity"
-                onClick={() => setQuantity(quantity + 1)}
-                className="h-11 w-11 text-xl"
-              >
-                +
+          {dish.isAvailable ? (
+            <div className="mt-8 flex flex-wrap gap-3">
+              <QuantityStepper name={dish.name} value={quantity} onChange={(n) => setQuantity(Math.max(1, n))} />
+              <button type="button" onClick={handleAdd} className="h-11 rounded-lg bg-sumac px-6 font-semibold text-white hover:bg-sumac-dark">
+                Add to cart, {formatPrice(dish.price * quantity)}
               </button>
             </div>
-            <button
-              type="button"
-              onClick={handleAdd}
-              disabled={!dish.isAvailable}
-              className="rounded-full bg-ember px-6 py-3 font-semibold text-cream hover:bg-ember-dark disabled:cursor-not-allowed disabled:bg-ember/40"
-            >
-              {dish.isAvailable
-                ? `Add ${quantity} to cart · ${formatPrice(dish.price * quantity)}`
-                : 'Not available today'}
-            </button>
-          </div>
-
-          {added && (
-            <p role="status" className="mt-4 text-olive">
-              Added to your cart. <Link to="/cart" className="font-semibold underline">View cart</Link>
-            </p>
+          ) : (
+            <p className="mt-8 font-semibold">Not available today</p>
           )}
+          <p role="status" className="mt-4 min-h-6">
+            {added > 0 && (
+              <>
+                {added} added to your cart.{' '}
+                <Link to="/cart" className="font-semibold text-sumac underline">View cart</Link>
+              </>
+            )}
+          </p>
         </div>
       </div>
 
+      <Reviews dish={dish} onChange={reload} />
+
       {related.length > 0 && (
         <div className="mt-16">
-          <h2 className="text-2xl font-bold">More {category.toLowerCase()}</h2>
-          <div className="mt-6 grid gap-4 sm:grid-cols-3">
-            {related.map((item) => (
-              <Link
-                key={item.id}
-                to={`/menu/${item.id}`}
-                className="flex items-center justify-between rounded-xl bg-white p-4 ring-1 ring-sand hover:ring-ember"
-              >
-                <span className="font-semibold">{item.name}</span>
-                <span className="text-ember">{formatPrice(item.price)}</span>
-              </Link>
-            ))}
+          <h2 className="text-4xl">More {category.toLowerCase()}</h2>
+          <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {related.map((item) => <DishCard key={item.id} dish={item} />)}
           </div>
         </div>
       )}
