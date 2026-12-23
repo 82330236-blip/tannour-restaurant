@@ -41,6 +41,12 @@ Tannour is an online ordering site for a small Lebanese restaurant. Customers br
 - Order totals are computed on the server from database prices inside a transaction, so a user cannot change the price from the browser.
 - Order status rules: `pending → preparing → ready → completed`, or `cancelled`. A customer can cancel only their own pending order.
 
+**AI party planner**
+- A customer who is having guests enters the number of adults, children and vegetarians, the occasion, appetite, budget and notes.
+- Google Gemini suggests dishes and quantities from the restaurant's own menu. The customer can change them, then add everything to the cart.
+- The server drops unknown dishes, limits quantities and takes names and prices from the database, so a wrong AI answer cannot change a price.
+- The Gemini key stays on the server. The customer's name, email and phone are not sent. Each customer can ask for 10 plans per hour.
+
 **Bonus**
 - Admin dashboard: today's orders and revenue, orders by status, most ordered dishes, unread messages.
 - Customer dashboard: order history, live status tracker, cancel a pending order.
@@ -51,8 +57,9 @@ Tannour is an online ordering site for a small Lebanese restaurant. Customers br
 |---|---|
 | Frontend | React 19, Vite, React Router (HashRouter for GitHub Pages), Tailwind CSS 4, Context API |
 | Backend | Node.js 22+, Express 5, pg, bcryptjs, jsonwebtoken, zod, helmet, cors |
+| AI | Google Gemini (`gemini-3.8-flash`) through `@google/genai`, with JSON structured output |
 | Database | PostgreSQL 17 |
-| Tests | Node's built-in test runner (`node:test`): 11 API tests |
+| Tests | Node's built-in test runner (`node:test`): 16 API tests |
 | Hosting | GitHub Pages (frontend, via GitHub Actions), Render (API and database) |
 
 ## Database design
@@ -95,6 +102,7 @@ All routes start with `/api`. 🔒 = needs a login token, 👑 = admin only.
 | GET | `/orders/:id` | 🔒 | One order (owner or admin) |
 | PATCH | `/orders/:id/status` | 🔒 | Customer: cancel own pending order. Admin: next status |
 | GET | `/orders?status=` | 👑 | All orders |
+| POST | `/planner` | 🔒 | AI suggestion of dishes and quantities for a party |
 | POST | `/contact` | all | Send a message |
 | GET / PATCH / DELETE | `/contact`, `/contact/:id/read`, `/contact/:id` | 👑 | Read, mark read, delete messages |
 | GET | `/admin/stats` | 👑 | Dashboard numbers |
@@ -131,6 +139,12 @@ cd backend
 npm test
 ```
 
+The planner tests use a small local stand-in for Gemini, so they need no key and use no quota.
+
+**4. AI party planner (optional)**
+
+Create a key at [aistudio.google.com/apikey](https://aistudio.google.com/apikey), put it in `backend/.env` as `GEMINI_API_KEY` and restart the API. Without a key, everything else still works and the planner shows a message. On the free tier, Google may use the submitted text to improve its products.
+
 Log in as admin with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from your `.env`. Stop the local database with `npm run db:stop`.
 
 ## Deployment
@@ -139,7 +153,7 @@ Log in as admin with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from your `.env`. St
 
 1. Push this repository to GitHub.
 2. On render.com: **New → Blueprint**, and pick the repository. Render reads [render.yaml](render.yaml) and creates the `tannour-api` web service and the `tannour-db` database.
-3. Fill in `ADMIN_EMAIL` and `ADMIN_PASSWORD` when Render asks. `JWT_SECRET` is generated for you.
+3. Fill in `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `GEMINI_API_KEY` when Render asks. `JWT_SECRET` is generated for you.
 4. On the first start the API sees an empty database and creates the tables, the menu and the admin account by itself.
 5. Check `https://<your-service>.onrender.com/api/health`.
 
@@ -157,17 +171,18 @@ backend/
   db/            schema.sql, seed.sql
   scripts/       initDb.js, localDb.js (local PostgreSQL)
   src/
-    middleware/  auth (JWT + roles), validate (zod), errorHandler
-    routes/      auth, menu, categories, orders, contact, admin
+    middleware/  auth (JWT + roles), validate (zod), rateLimit, errorHandler
+    routes/      auth, menu, categories, orders, planner, contact, admin
+    services/    gemini (Google Gemini client)
     app.js, server.js, db.js, config.js, setup.js
-  tests/         api.test.js
+  tests/         api.test.js, planner.test.js
 frontend/
   public/images/ dish photos
   src/
     api/         fetch client
     context/     Auth, Menu, Cart
     components/  Navbar, Footer, OrderCard, DishForm, ...
-    pages/       Home, About, Services, Contact, Menu, DishDetails, Cart,
+    pages/       Home, About, Services, Contact, Menu, DishDetails, Cart, PartyPlanner,
                  Login, Signup, Account, admin/*
 render.yaml      Render blueprint
 ```

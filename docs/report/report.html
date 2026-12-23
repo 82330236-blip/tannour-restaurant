@@ -5,8 +5,8 @@
 h1,h2{font-family:Georgia,serif;line-height:1.2}h2{font-size:18pt;margin:0 0 10pt;color:#9a3412;break-after:avoid}h3{font-size:12pt;margin:14pt 0 4pt;break-after:avoid}
 section{margin-top:24pt}.new{break-before:page;margin-top:0}p{margin:0 0 8pt}ul{margin:0 0 8pt;padding-left:16pt}
 table{border-collapse:collapse;width:100%;margin:4pt 0 12pt;font-size:9.5pt}th{text-align:left;background:#f1e6d4}th,td{padding:4.5pt 7pt;border:1px solid #dccfba;vertical-align:top}tr{break-inside:avoid}
-.snip{margin:8pt 0 14pt}.file{font-weight:600;margin:0 0 3pt;break-after:avoid}.file span{font:8.5pt Consolas,monospace;color:#5c524b;margin-left:6pt}
-pre{margin:0;padding:8pt 10pt;background:#fbf6ee;border:1px solid #dccfba;font:8.2pt/1.42 Consolas,monospace;white-space:pre-wrap;break-inside:avoid}
+.snip{margin:6pt 0 9pt}.file{font-weight:600;margin:0 0 3pt;break-after:avoid}.file span{font:8.5pt Consolas,monospace;color:#5c524b;margin-left:6pt}
+pre{margin:0;padding:6pt 10pt;background:#fbf6ee;border:1px solid #dccfba;font:7.8pt/1.36 Consolas,monospace;white-space:pre-wrap;break-inside:avoid}
 figure{margin:0 0 12pt;break-inside:avoid}img{width:100%;border:1px solid #dccfba;display:block}figcaption{font-size:9pt;color:#5c524b;margin-top:3pt}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14pt}svg{width:100%;margin:4pt 0 10pt}
 .g2 img{aspect-ratio:8/5;object-fit:cover;object-position:top}.g2 figure{margin-bottom:6pt}
@@ -18,19 +18,19 @@ figure{margin:0 0 12pt;break-inside:avoid}img{width:100%;border:1px solid #dccfb
 
 <section class="new"><h2>1. Abstract</h2>
 <p>Small restaurants often take orders by phone, which leads to mistakes, busy lines and no way for the customer to know when the food is ready. Tannour is a web application that solves this for a Lebanese restaurant. Customers browse the menu, fill a cart, place a pickup or delivery order and follow its status. Staff manage the menu, move orders through the kitchen and read customer messages from one dashboard.</p>
-<p>The frontend is a responsive React application. The backend is a Node.js and Express REST API with a PostgreSQL database, password hashing, token login and two roles: customer and admin. Eleven automated tests exercise the API, and all of them pass.</p></section>
+<p>The frontend is a responsive React application. The backend is a Node.js and Express REST API with a PostgreSQL database, password hashing, token login and two roles: customer and admin. An AI party planner, built with Google Gemini, suggests dishes and quantities for customers who are having guests. Sixteen automated tests exercise the API, and all of them pass.</p></section>
 
 <section><h2>2. System design</h2><h3>Architecture</h3>
-<p>The application has three layers. The browser never talks to the database directly: every request goes through the API, which checks the login token, the user's role and the data before running any SQL.</p><svg viewBox="0 0 680 150" font-family="Segoe UI" font-size="13"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#c2410c"/></marker></defs>
+<p>The application has three layers. The browser never talks to the database directly: every request goes through the API, which checks the login token, the user's role and the data before running any SQL.</p><svg viewBox="0 14 680 112" font-family="Segoe UI" font-size="13"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#c2410c"/></marker></defs>
 <rect x="1" y="20" width="180" height="100" rx="6" fill="#fff" stroke="#2a2420"/><text x="13" y="41" font-weight="700">React app</text><text x="13" y="60" font-size="11.5" fill="#5c524b">Pages and components</text><text x="13" y="76" font-size="11.5" fill="#5c524b">Auth, Menu, Cart contexts</text><text x="13" y="92" font-size="11.5" fill="#5c524b">Hosted on GitHub Pages</text>
-<rect x="250" y="20" width="180" height="100" rx="6" fill="#fff" stroke="#2a2420"/><text x="262" y="41" font-weight="700">Express API</text><text x="262" y="60" font-size="11.5" fill="#5c524b">Token, role and input checks</text><text x="262" y="76" font-size="11.5" fill="#5c524b">Business rules</text><text x="262" y="92" font-size="11.5" fill="#5c524b">Hosted on Render</text>
+<rect x="250" y="20" width="180" height="100" rx="6" fill="#fff" stroke="#2a2420"/><text x="262" y="41" font-weight="700">Express API</text><text x="262" y="60" font-size="11.5" fill="#5c524b">Token, role and input checks</text><text x="262" y="76" font-size="11.5" fill="#5c524b">Business rules, Gemini calls</text><text x="262" y="92" font-size="11.5" fill="#5c524b">Hosted on Render</text>
 <rect x="499" y="20" width="180" height="100" rx="6" fill="#fff" stroke="#2a2420"/><text x="511" y="41" font-weight="700">PostgreSQL</text><text x="511" y="60" font-size="11.5" fill="#5c524b">6 related tables</text><text x="511" y="76" font-size="11.5" fill="#5c524b">Keys and CHECK rules</text><text x="511" y="92" font-size="11.5" fill="#5c524b">Hosted on Render</text>
 <path d="M183 58H247" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M247 84H184" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M432 58H496" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M496 84H433" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/>
 <text x="215" y="50" text-anchor="middle" font-size="11">JSON + JWT</text><text x="464" y="50" text-anchor="middle" font-size="11">SQL</text></svg>
 <h3>Users and roles</h3>
-<table><thead><tr><th>Role</th><th>Can do</th></tr></thead><tbody><tr><td>Visitor</td><td>Browse and search the menu, fill a cart, send a contact message, sign up</td></tr><tr><td>Customer</td><td>Everything a visitor can, plus place orders, follow them and cancel an own order while it is pending</td></tr><tr><td>Admin</td><td>Add, edit and delete dishes, move orders to the next status, read and delete messages, see statistics</td></tr></tbody></table>
+<table><thead><tr><th>Role</th><th>Can do</th></tr></thead><tbody><tr><td>Visitor</td><td>Browse and search the menu, fill a cart, send a contact message, sign up</td></tr><tr><td>Customer</td><td>Everything a visitor can, plus place orders, follow them and cancel an own order while it is pending. Can also use the party planner</td></tr><tr><td>Admin</td><td>Add, edit and delete dishes, move orders to the next status, read and delete messages, see statistics</td></tr></tbody></table>
 <h3>Pages</h3>
-<p>Public pages are Home, About, Services, Contact, Menu, dish details, Cart, Login and Signup. Dish details is the dynamic page: its address contains the dish number (<code>/menu/:id</code>) and its content comes from the database. Customers also have My orders, and admins have Dashboard, Orders, Menu and Messages.</p>
+<p>Public pages are Home, About, Services, Contact, Menu, dish details, Plan a party, Cart, Login and Signup. Dish details is the dynamic page: its address contains the dish number (<code>/menu/:id</code>) and its content comes from the database. Customers also have My orders, and admins have Dashboard, Orders, Menu and Messages.</p>
 <h3>Life of an order</h3>
 <p>An order moves from pending to preparing, ready and completed. It can be cancelled at any point before it is completed. The API refuses any other change, such as moving a completed order back to preparing.</p></section>
 
@@ -58,7 +58,7 @@ figure{margin:0 0 12pt;break-inside:avoid}img{width:100%;border:1px solid #dccfb
 );</pre></div></section>
 
 <section class="new"><h2>4. Technologies used</h2>
-<table><thead><tr><th>Part</th><th>Technology</th><th>Why</th></tr></thead><tbody><tr><td>Interface</td><td>React 19, React Router</td><td>Reusable components and page changes without a reload</td></tr><tr><td>Styling</td><td>Tailwind CSS 4</td><td>Consistent spacing and colours, and simple responsive rules</td></tr><tr><td>Build tool</td><td>Vite</td><td>Fast development server and small production build</td></tr><tr><td>API</td><td>Node.js, Express 5</td><td>JavaScript on both sides; Express passes async errors to one handler</td></tr><tr><td>Database</td><td>PostgreSQL with <code>pg</code></td><td>Relations, constraints and transactions</td></tr><tr><td>Security</td><td>bcryptjs, jsonwebtoken, helmet, cors</td><td>Hashed passwords, signed login tokens, safe headers, allowed origins only</td></tr><tr><td>Validation</td><td>zod</td><td>One schema per request, with a clear message for each field</td></tr><tr><td>Testing</td><td>Node.js test runner</td><td>Tests the real API and database with no extra library</td></tr><tr><td>Version control and hosting</td><td>Git, GitHub Pages, Render</td><td>Required by the project; configuration files are in the repository</td></tr></tbody></table></section>
+<table><thead><tr><th>Part</th><th>Technology</th><th>Why</th></tr></thead><tbody><tr><td>Interface</td><td>React 19, React Router</td><td>Reusable components and page changes without a reload</td></tr><tr><td>Styling</td><td>Tailwind CSS 4</td><td>Consistent spacing and colours, and simple responsive rules</td></tr><tr><td>Build tool</td><td>Vite</td><td>Fast development server and small production build</td></tr><tr><td>API</td><td>Node.js, Express 5</td><td>JavaScript on both sides; Express passes async errors to one handler</td></tr><tr><td>Database</td><td>PostgreSQL with <code>pg</code></td><td>Relations, constraints and transactions</td></tr><tr><td>Security</td><td>bcryptjs, jsonwebtoken, helmet, cors</td><td>Hashed passwords, signed login tokens, safe headers, allowed origins only</td></tr><tr><td>Validation</td><td>zod</td><td>One schema per request, with a clear message for each field</td></tr><tr><td>AI</td><td>Google Gemini, <code>@google/genai</code></td><td>Party suggestions returned as JSON in a fixed shape</td></tr><tr><td>Testing</td><td>Node.js test runner</td><td>Tests the real API and database with no extra library</td></tr><tr><td>Version control and hosting</td><td>Git, GitHub Pages, Render</td><td>Required by the project; configuration files are in the repository</td></tr></tbody></table></section>
 
 <section><h2>5. Key code</h2>
 <p>These parts are copied from the project source.</p>
@@ -117,19 +117,31 @@ const newId = rows[0].id</pre></div>
     client.release()
   }
 }</pre></div>
-<h3>Order status rules</h3><div class="snip"><p class="file">Which status can follow which <span>backend/src/routes/orders.js</span></p><pre>const NEXT_STATUS = {
-  pending: ['preparing', 'cancelled'],
-  preparing: ['ready', 'cancelled'],
-  ready: ['completed', 'cancelled'],
-  completed: [],
-  cancelled: [],
+<h3>AI party planner</h3><p>The customer enters the number of guests, the occasion, the budget and any wishes. The server sends these and the current menu to Gemini, which answers in JSON. The answer is not trusted: this function drops dishes that are not on the menu, limits quantities and takes every price from the database. The customer's name, email and phone are never sent, and the API key stays on the server.</p><div class="snip"><p class="file">Checking the AI answer <span>backend/src/routes/planner.js</span></p><pre>export function buildPlan(answer, dishes) {
+  const byId = new Map(dishes.map((d) =&gt; [d.id, d]))
+  const lines = new Map()
+  for (const item of Array.isArray(answer?.items) ? answer.items : []) {
+    const dish = byId.get(item?.menuItemId)
+    const quantity = Math.min(MAX_PER_DISH, Math.round(Number(item?.quantity)))
+    if (!dish || !(quantity &gt;= 1) || lines.has(dish.id)) continue
+    lines.set(dish.id, {
+      menuItemId: dish.id,
+      name: dish.name,
+      price: dish.price,
+      quantity,
+      reason: String(item.reason ?? '').slice(0, 300),
+    })
+  }
+  const items = [...lines.values()]
+  const total = items.reduce((sum, line) =&gt; sum + line.price * line.quantity, 0)
+  return { summary: String(answer?.summary ?? '').slice(0, 600), items, total: Number(total.toFixed(2)) }
 }</pre></div>
 <h3>Cart in React</h3><p>The cart is shared by all pages through React context. Adding a dish that is already in the cart raises its quantity instead of creating a second line.</p><div class="snip"><p class="file">Adding to the cart <span>frontend/src/context/CartContext.jsx</span></p><pre>function addItem(dish, quantity = 1) {
   setItems((prev) =&gt; {
     const existing = prev.find((line) =&gt; line.id === dish.id)
     if (existing) {
       return prev.map((line) =&gt;
-        line.id === dish.id ? { ...line, quantity: line.quantity + quantity } : line,
+        line.id === dish.id ? { ...line, quantity: Math.min(50, line.quantity + quantity) } : line,
       )
     }
     return [...prev, { id: dish.id, name: dish.name, price: dish.price, quantity }]
@@ -140,13 +152,13 @@ const newId = rows[0].id</pre></div>
 <figure class=""><img src="../screenshots/home.jpg" alt="Home page"><figcaption>Home page</figcaption></figure><figure class=""><img src="../screenshots/menu.jpg" alt="Menu with category filter and search"><figcaption>Menu with category filter and search</figcaption></figure><figure class=""><img src="../screenshots/dish-details.jpg" alt="Dish details, the dynamic page"><figcaption>Dish details, the dynamic page</figcaption></figure><figure class=""><img src="../screenshots/checkout.jpg" alt="Cart and checkout"><figcaption>Cart and checkout</figcaption></figure><figure class=""><img src="../screenshots/customer-dashboard.jpg" alt="Customer dashboard after placing an order"><figcaption>Customer dashboard after placing an order</figcaption></figure><figure class=""><img src="../screenshots/admin-dashboard.jpg" alt="Admin dashboard"><figcaption>Admin dashboard</figcaption></figure><figure class=""><img src="../screenshots/admin-orders.jpg" alt="Admin: orders and their next step"><figcaption>Admin: orders and their next step</figcaption></figure><figure class=""><img src="../screenshots/admin-menu.jpg" alt="Admin: add, edit and delete dishes"><figcaption>Admin: add, edit and delete dishes</figcaption></figure></div></section>
 <section class="new"><h3 style="margin-top:0">On a phone</h3><div class="g3"><figure class=""><img src="../screenshots/mobile-home.jpg" alt="Home"><figcaption>Home</figcaption></figure><figure class=""><img src="../screenshots/mobile-menu.jpg" alt="Menu"><figcaption>Menu</figcaption></figure><figure class=""><img src="../screenshots/mobile-admin-orders.jpg" alt="Admin orders"><figcaption>Admin orders</figcaption></figure></div></section>
 
-<section><h2>7. Testing</h2><p>The automated tests start the API and send real requests to it. All 11 pass. They cover:</p>
-<ul><li>sign up, a duplicate email and login</li><li>a customer being refused admin actions</li><li>adding, editing and deleting a dish</li><li>order totals and forbidden status changes</li><li>cancelling an order, contact messages, statistics and unknown addresses</li></ul>
+<section><h2>7. Testing</h2><p>The automated tests start the API and send real requests to it. All 16 pass. They cover:</p>
+<ul><li>sign up, a duplicate email and login</li><li>a customer being refused admin actions</li><li>adding, editing and deleting a dish</li><li>order totals and forbidden status changes</li><li>cancelling an order, contact messages, statistics and unknown addresses</li><li>the party planner: wrong dishes, wrong quantities, AI errors and the hourly limit, using a local stand-in for Gemini</li></ul>
 <p>The main flow was also checked by hand in the browser: sign up, order, delivery without an address (refused), the admin moving the order to ready, and a price change.</p></section>
 
 <section class="new"><h2>8. Conclusion and future scope</h2>
-<p>Tannour covers the full path of a restaurant order, from choosing a dish to the kitchen marking it ready. It meets the functional requirements of both phases and adds two bonus features, the customer dashboard and the admin dashboard.</p>
-<p>It has limits. Payment is in cash only, order pages refresh every 15 to 20 seconds instead of receiving instant updates, and uploaded photos are stored in the database, which would not suit a very large menu. The next steps would be:</p>
+<p>Tannour covers the full path of a restaurant order, from choosing a dish to the kitchen marking it ready. An AI planner helps customers who do not know how much to order for their guests. The project meets the functional requirements of both phases and adds two bonus features, the customer dashboard and the admin dashboard.</p>
+<p>It has limits. Payment is in cash only, order pages refresh every 15 to 20 seconds instead of receiving instant updates, and uploaded photos are stored in the database, which would not suit a very large menu. The planner depends on an outside service, and its suggestions can be wrong, so the customer always reviews them before ordering. The next steps would be:</p>
 <ul><li>email or SMS notifications when an order is ready</li><li>online card payment</li><li>instant status updates with WebSockets</li><li>separate storage for uploaded photos</li><li>an Arabic version of the interface</li></ul></section>
 <section><h2>9. Contribution statement and sources</h2>
 <p>This is an individual project by <span class="todo">[Student name, ID]</span>.</p>
