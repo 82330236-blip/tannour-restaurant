@@ -71,7 +71,7 @@ export default function AdminOrders() {
         </button>
       </div>
 
-      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+      <div className="-mx-4 mt-6 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 pb-1 sm:mx-0 sm:px-0">
         {filters.map((f) => (
           <button key={f} type="button" onClick={() => setFilter(f)} className={chip(filter === f)}>
             {f}

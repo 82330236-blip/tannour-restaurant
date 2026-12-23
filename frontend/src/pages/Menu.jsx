@@ -31,7 +31,7 @@ export default function Menu() {
 
       <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:px-0">
+          <div className="-mx-4 flex gap-2 overflow-x-auto [scrollbar-width:none] px-4 pb-1 md:mx-0 md:px-0">
             <button type="button" className={chip(activeCategory === 0)} onClick={() => setActiveCategory(0)}>
               All
             </button>

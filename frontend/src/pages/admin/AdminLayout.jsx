@@ -12,7 +12,7 @@ export default function AdminLayout() {
   return (
     <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <p className="text-sm font-semibold uppercase tracking-wider text-olive">Admin</p>
-      <nav aria-label="Admin sections" className="mt-3 flex gap-2 overflow-x-auto overflow-y-hidden border-b border-sand">
+      <nav aria-label="Admin sections" className="mt-3 flex gap-2 overflow-x-auto [scrollbar-width:none] overflow-y-hidden border-b border-sand">
         {tabs.map((t) => (
           <NavLink
             key={t.to}
