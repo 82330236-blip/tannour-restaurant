@@ -9,6 +9,7 @@ import categoryRoutes from './routes/categories.js'
 import orderRoutes from './routes/orders.js'
 import contactRoutes from './routes/contact.js'
 import adminRoutes from './routes/admin.js'
+import plannerRoutes from './routes/planner.js'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
 
 export function createApp() {
@@ -38,6 +39,7 @@ export function createApp() {
   app.use('/api/orders', orderRoutes)
   app.use('/api/contact', contactRoutes)
   app.use('/api/admin', adminRoutes)
+  app.use('/api/planner', plannerRoutes)
 
   app.use(notFound)
   app.use(errorHandler)
