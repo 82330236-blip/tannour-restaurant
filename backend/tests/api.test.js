@@ -39,6 +39,9 @@ before(async () => {
 
 after(async () => {
   server.close()
+  // Leave no test data behind.
+  await pool.query('DELETE FROM users WHERE email IN ($1, $2)', [`customer${unique}@tannour.test`, `other${unique}@tannour.test`])
+  await pool.query("DELETE FROM contact_messages WHERE email = 'visitor@tannour.test'")
   await pool.end()
 })
 

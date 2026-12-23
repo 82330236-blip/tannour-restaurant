@@ -10,6 +10,9 @@ import orderRoutes from './routes/orders.js'
 import contactRoutes from './routes/contact.js'
 import adminRoutes from './routes/admin.js'
 import plannerRoutes from './routes/planner.js'
+import reviewRoutes from './routes/reviews.js'
+import favouriteRoutes from './routes/favourites.js'
+import reservationRoutes from './routes/reservations.js'
 import { notFound, errorHandler } from './middleware/errorHandler.js'
 
 export function createApp() {
@@ -35,11 +38,14 @@ export function createApp() {
 
   app.use('/api/auth', authRoutes)
   app.use('/api/menu', menuRoutes)
+  app.use('/api/menu/:id/reviews', reviewRoutes)
   app.use('/api/categories', categoryRoutes)
   app.use('/api/orders', orderRoutes)
   app.use('/api/contact', contactRoutes)
   app.use('/api/admin', adminRoutes)
   app.use('/api/planner', plannerRoutes)
+  app.use('/api/favourites', favouriteRoutes)
+  app.use('/api/reservations', reservationRoutes)
 
   app.use(notFound)
   app.use(errorHandler)

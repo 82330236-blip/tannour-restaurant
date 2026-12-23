@@ -1,6 +1,9 @@
 -- Tannour restaurant ordering system: PostgreSQL schema
 -- Run with: npm run db:init   (drops and recreates every table)
 
+DROP TABLE IF EXISTS reservations CASCADE;
+DROP TABLE IF EXISTS favourites CASCADE;
+DROP TABLE IF EXISTS reviews CASCADE;
 DROP TABLE IF EXISTS order_items CASCADE;
 DROP TABLE IF EXISTS orders CASCADE;
 DROP TABLE IF EXISTS menu_items CASCADE;
@@ -32,6 +35,7 @@ CREATE TABLE menu_items (
   id            SERIAL PRIMARY KEY,
   category_id   INTEGER       NOT NULL REFERENCES categories(id) ON DELETE RESTRICT,
   name          VARCHAR(100)  NOT NULL,
+  name_ar       VARCHAR(100),            -- Arabic name, shown next to the English one
   description   TEXT          NOT NULL,
   price         NUMERIC(8, 2) NOT NULL CHECK (price > 0),
   image_url     TEXT,                    -- file path or data URL uploaded by the admin
@@ -88,3 +92,40 @@ CREATE TABLE contact_messages (
   is_read    BOOLEAN      NOT NULL DEFAULT FALSE,
   created_at TIMESTAMPTZ  NOT NULL DEFAULT NOW()
 );
+
+-- Stars and comments. One review per customer and dish.
+CREATE TABLE reviews (
+  id           SERIAL PRIMARY KEY,
+  user_id      INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  menu_item_id INTEGER     NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+  rating       SMALLINT    NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment      VARCHAR(500),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (user_id, menu_item_id)
+);
+
+CREATE INDEX idx_reviews_dish ON reviews(menu_item_id);
+
+-- Dishes a customer saved. users <-> menu_items is many-to-many through this table.
+CREATE TABLE favourites (
+  user_id      INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  menu_item_id INTEGER     NOT NULL REFERENCES menu_items(id) ON DELETE CASCADE,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (user_id, menu_item_id)
+);
+
+-- Table bookings. Date and time are the restaurant's local time.
+CREATE TABLE reservations (
+  id            SERIAL PRIMARY KEY,
+  user_id       INTEGER     NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  reserved_date DATE        NOT NULL,
+  reserved_time TIME        NOT NULL,
+  guests        INTEGER     NOT NULL CHECK (guests BETWEEN 1 AND 12),
+  phone         VARCHAR(30) NOT NULL,
+  notes         VARCHAR(300),
+  status        VARCHAR(20) NOT NULL DEFAULT 'confirmed'
+                CHECK (status IN ('confirmed', 'seated', 'cancelled')),
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_reservations_date ON reservations(reserved_date);

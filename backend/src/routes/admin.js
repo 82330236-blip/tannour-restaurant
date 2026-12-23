@@ -7,7 +7,7 @@ router.use(requireAuth, requireRole('admin'))
 
 // GET /api/admin/stats   -> numbers for the admin dashboard
 router.get('/stats', async (req, res) => {
-  const [totals, byStatus, topDishes, customers, unread] = await Promise.all([
+  const [totals, byStatus, topDishes, customers, unread, daily, bookings] = await Promise.all([
     query(`
       SELECT
         COUNT(*)::int AS orders,
@@ -25,6 +25,14 @@ router.get('/stats', async (req, res) => {
       LIMIT 5`),
     query("SELECT COUNT(*)::int AS count FROM users WHERE role = 'customer'"),
     query('SELECT COUNT(*)::int AS count FROM contact_messages WHERE is_read = FALSE'),
+    // One row per day for the last 7 days, including days without orders.
+    query(`
+      SELECT to_char(d, 'YYYY-MM-DD') AS date, COUNT(o.id)::int AS orders, COALESCE(SUM(o.total), 0) AS revenue
+      FROM generate_series(CURRENT_DATE - 6, CURRENT_DATE, INTERVAL '1 day') d
+      LEFT JOIN orders o ON o.created_at::date = d::date AND o.status <> 'cancelled'
+      GROUP BY d
+      ORDER BY d`),
+    query("SELECT COUNT(*)::int AS count FROM reservations WHERE status = 'confirmed' AND reserved_date >= CURRENT_DATE"),
   ])
 
   const t = totals.rows[0]
@@ -37,6 +45,8 @@ router.get('/stats', async (req, res) => {
     topDishes: topDishes.rows,
     customers: customers.rows[0].count,
     unreadMessages: unread.rows[0].count,
+    daily: daily.rows,
+    upcomingReservations: bookings.rows[0].count,
   })
 })
 

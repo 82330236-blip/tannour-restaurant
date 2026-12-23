@@ -8,21 +8,34 @@ import { HttpError } from '../utils/httpError.js'
 
 const router = Router()
 
+const nameSchema = z.string().trim().min(2, 'Name must be at least 2 characters').max(100)
+const passwordSchema = z
+  .string()
+  .min(8, 'Password must be at least 8 characters')
+  .max(72, 'Password is too long')
+  .regex(/[A-Za-z]/, 'Password must contain a letter')
+  .regex(/[0-9]/, 'Password must contain a number')
+
 const signupSchema = z.object({
-  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
+  name: nameSchema,
   email: z.email('Enter a valid email').trim().toLowerCase(),
-  password: z
-    .string()
-    .min(8, 'Password must be at least 8 characters')
-    .max(72, 'Password is too long')
-    .regex(/[A-Za-z]/, 'Password must contain a letter')
-    .regex(/[0-9]/, 'Password must contain a number'),
+  password: passwordSchema,
   phone: z.string().trim().max(30).optional(),
 })
 
 const loginSchema = z.object({
   email: z.email('Enter a valid email').trim().toLowerCase(),
   password: z.string().min(1, 'Password is required'),
+})
+
+const profileSchema = z.object({
+  name: nameSchema,
+  phone: z.union([z.literal(''), z.string().trim().regex(/^\+?[0-9 ()-]{7,20}$/, 'Enter a valid phone number')], 'Enter a valid phone number'),
+})
+
+const passwordChangeSchema = z.object({
+  currentPassword: z.string().min(1, 'Enter your current password'),
+  newPassword: passwordSchema,
 })
 
 // Never send password_hash back to the browser.
@@ -70,6 +83,27 @@ router.get('/me', requireAuth, async (req, res) => {
   const { rows } = await query('SELECT * FROM users WHERE id = $1', [req.user.id])
   if (!rows[0]) throw new HttpError(404, 'User not found')
   res.json({ user: publicUser(rows[0]) })
+})
+
+// PATCH /api/auth/me  -> change my name and phone
+router.patch('/me', requireAuth, validate(profileSchema), async (req, res) => {
+  const { rows } = await query('UPDATE users SET name = $1, phone = $2 WHERE id = $3 RETURNING *', [
+    req.body.name, req.body.phone || null, req.user.id,
+  ])
+  if (!rows[0]) throw new HttpError(404, 'User not found')
+  res.json({ user: publicUser(rows[0]) })
+})
+
+// PUT /api/auth/password  -> needs the current password, so an open laptop is not enough
+router.put('/password', requireAuth, validate(passwordChangeSchema), async (req, res) => {
+  const { currentPassword, newPassword } = req.body
+  const { rows } = await query('SELECT password_hash FROM users WHERE id = $1', [req.user.id])
+  if (!rows[0]) throw new HttpError(404, 'User not found')
+  if (!(await bcrypt.compare(currentPassword, rows[0].password_hash))) {
+    throw new HttpError(400, 'Validation failed', [{ field: 'currentPassword', message: 'Current password is incorrect' }])
+  }
+  await query('UPDATE users SET password_hash = $1 WHERE id = $2', [await bcrypt.hash(newPassword, 10), req.user.id])
+  res.status(204).end()
 })
 
 export default router

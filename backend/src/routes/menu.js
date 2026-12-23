@@ -21,6 +21,7 @@ const imageSchema = z
 const itemSchema = z.object({
   categoryId: z.coerce.number().int().positive('Choose a category'),
   name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100),
+  nameAr: z.string().trim().max(100).nullable().optional(),
   description: z.string().trim().min(5, 'Description must be at least 5 characters').max(1000),
   price: z.coerce.number().positive('Price must be above 0').max(1000, 'Price is too high'),
   imageUrl: imageSchema.optional(),
@@ -38,9 +39,13 @@ const itemSchema = z.object({
 const idSchema = z.object({ id: z.coerce.number().int().positive('Invalid id') })
 
 const SELECT_ITEMS = `
-  SELECT m.*, c.name AS category_name
+  SELECT m.*, c.name AS category_name, r.average AS rating, COALESCE(r.count, 0) AS review_count
   FROM menu_items m
-  JOIN categories c ON c.id = m.category_id`
+  JOIN categories c ON c.id = m.category_id
+  LEFT JOIN (
+    SELECT menu_item_id, ROUND(AVG(rating), 1) AS average, COUNT(*)::int AS count
+    FROM reviews GROUP BY menu_item_id
+  ) r ON r.menu_item_id = m.id`
 
 // DB row (snake_case) -> API shape (camelCase), same shape the React app uses.
 function toDish(row) {
@@ -49,10 +54,13 @@ function toDish(row) {
     categoryId: row.category_id,
     category: row.category_name,
     name: row.name,
+    nameAr: row.name_ar,
     description: row.description,
     price: row.price,
     imageUrl: row.image_url,
     isAvailable: row.is_available,
+    rating: row.rating, // average stars, null when nobody reviewed it yet
+    reviewCount: row.review_count,
     photoCredit: row.photo_author
       ? { author: row.photo_author, licence: row.photo_licence, source: row.photo_source }
       : null,
@@ -100,12 +108,13 @@ router.post('/', requireAuth, requireRole('admin'), validate(itemSchema), async 
   await assertCategoryExists(d.categoryId)
   const { rows } = await query(
     `INSERT INTO menu_items
-       (category_id, name, description, price, image_url, is_available, photo_author, photo_licence, photo_source)
-     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+       (category_id, name, description, price, image_url, is_available, photo_author, photo_licence, photo_source, name_ar)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
      RETURNING id`,
     [
       d.categoryId, d.name, d.description, d.price, d.imageUrl ?? null, d.isAvailable ?? true,
       d.photoCredit?.author ?? null, d.photoCredit?.licence ?? null, d.photoCredit?.source ?? null,
+      d.nameAr || null,
     ],
   )
   res.status(201).json({ item: await findDish(rows[0].id) })
@@ -120,11 +129,12 @@ router.put('/:id', requireAuth, requireRole('admin'), validate(idSchema, 'params
     `UPDATE menu_items
      SET category_id = $1, name = $2, description = $3, price = $4, image_url = $5,
          is_available = $6, photo_author = $7, photo_licence = $8, photo_source = $9,
-         updated_at = NOW()
-     WHERE id = $10`,
+         name_ar = $10, updated_at = NOW()
+     WHERE id = $11`,
     [
       d.categoryId, d.name, d.description, d.price, d.imageUrl ?? null, d.isAvailable ?? true,
-      d.photoCredit?.author ?? null, d.photoCredit?.licence ?? null, d.photoCredit?.source ?? null, id,
+      d.photoCredit?.author ?? null, d.photoCredit?.licence ?? null, d.photoCredit?.source ?? null,
+      d.nameAr || null, id,
     ],
   )
   if (rowCount === 0) throw new HttpError(404, 'Dish not found')

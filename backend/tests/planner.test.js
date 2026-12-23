@@ -15,6 +15,7 @@ let menu
 let lastRequest // what our API sent to "Gemini"
 let reply // how "Gemini" should answer next: { status, text }
 
+const unique = `planner${Date.now()}`
 const party = { occasion: 'birthday', adults: 8, children: 4, vegetarians: 2, appetite: 'normal', budget: null, drinks: true, desserts: true }
 
 async function plan(body, auth = token) {
@@ -30,7 +31,7 @@ async function newCustomer(name) {
   const res = await fetch(`${base}/auth/signup`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name, email: `${name.toLowerCase()}${Date.now()}@tannour.test`, password: 'secret123' }),
+    body: JSON.stringify({ name, email: `${name.toLowerCase()}${unique}@tannour.test`, password: 'secret123' }),
   })
   return (await res.json()).token
 }
@@ -62,6 +63,7 @@ before(async () => {
 after(async () => {
   server.close()
   fakeGemini.close()
+  await pool.query('DELETE FROM users WHERE email LIKE $1', [`%${unique}@tannour.test`])
   await pool.end()
 })
 
