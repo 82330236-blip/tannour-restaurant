@@ -4,7 +4,9 @@ CSCI426 Advanced Web Programming, Phase 1 and Phase 2 project.
 
 Tannour is an online ordering site for a small Lebanese restaurant. Customers browse the menu, add dishes to a cart, place pickup or delivery orders, book a table and review what they ate. Admins manage the menu, orders, bookings and messages from a dashboard.
 
-**Status:** not deployed yet. The live site and API links will be added here after deployment (see [Deployment](#deployment)).
+**Live site:** https://82330236-blip.github.io/tannour-restaurant/
+
+**API check:** https://tannour-api.onrender.com/api/health
 
 > The free Render plan sleeps after 15 minutes of no traffic. The first request after that takes about a minute, so open the site a few minutes before a demo.
 
