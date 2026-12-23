@@ -54,6 +54,9 @@ The customers, orders and reviews shown are sample data.
 - Reviews: 1 to 5 stars and a comment, only after an order with that dish was completed, one review per customer and dish. The admin can delete a review.
 - Favourites, repeating a past order in one click, and changing the profile and password.
 - Dish names in English and Arabic.
+- Quick ordering: the cart total stays on screen while browsing, and the category filters stay at the top while scrolling.
+- Animations: a plate flies to the cart when a dish is added, and content rises into view. They are off for visitors who ask their device for reduced motion.
+- Fast loading: small photos, pages split into separate files, fonts served from the site itself.
 
 **AI party planner**
 - A customer who is having guests enters the number of adults, children and vegetarians, the occasion, appetite, budget and notes.
@@ -245,7 +248,7 @@ Dish photos come from [Wikimedia Commons](https://commons.wikimedia.org) under f
 | Fresh Lemonade | Bernard Gagnon | CC BY-SA 3.0 | [source](https://commons.wikimedia.org/wiki/File:Mint_lemonade.jpg) |
 | Ayran | E4024 | CC BY-SA 4.0 | [source](https://commons.wikimedia.org/wiki/File:Ayran_in_a_beer_glass.jpg) |
 
-Fonts: Lalezar and Readex Pro from Google Fonts (SIL Open Font License).
+Fonts: Lalezar and Readex Pro from Google Fonts, installed through Fontsource (SIL Open Font License).
 
 ## Contribution statement
 

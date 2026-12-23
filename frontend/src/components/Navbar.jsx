@@ -10,6 +10,7 @@ function CartLink({ onClick }) {
       to="/cart"
       onClick={onClick}
       aria-label={`Cart, ${count} items`}
+      data-cart
       className="relative rounded-full p-2 text-ink hover:text-sumac"
     >
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -17,7 +18,7 @@ function CartLink({ onClick }) {
         <path d="M9 7a3 3 0 0 1 6 0" />
       </svg>
       {count > 0 && (
-        <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-sumac px-1 text-xs font-bold text-flour">
+        <span key={count} className="absolute -right-1 -top-1 grid h-5 min-w-5 animate-pop place-items-center rounded-full bg-sumac px-1 text-xs font-bold text-flour">
           {count}
         </span>
       )}
@@ -118,7 +119,7 @@ export default function Navbar() {
 
       {/* Mobile links */}
       {open && (
-        <ul className="space-y-1 border-t border-sesame px-4 pb-4 pt-2 lg:hidden">
+        <ul className="animate-drop space-y-1 border-t border-sesame px-4 pb-4 pt-2 lg:hidden">
           {links.map((l) => (
             <li key={l.to}>
               <NavLink to={l.to} end={l.to === '/'} onClick={close} className={(s) => `block py-2 ${linkClass(s)}`}>

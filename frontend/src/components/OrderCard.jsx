@@ -14,7 +14,7 @@ function StatusTracker({ status }) {
     <ol className="mt-4 grid grid-cols-4 gap-1 text-center text-xs">
       {STATUS_STEPS.map((step, i) => (
         <li key={step}>
-          <div className={`h-1.5 rounded-full ${i <= current ? 'bg-sumac' : 'bg-sesame'}`} />
+          <div className={`h-1.5 rounded-full ${i <= current ? 'bg-sumac' : 'bg-sesame'} ${i === current && status !== 'completed' ? 'animate-pulse' : ''}`} />
           <span className={`mt-1 block ${i <= current ? 'font-semibold text-ink' : 'text-ink/70'}`}>
             {STATUS_STYLES[step].label}
           </span>

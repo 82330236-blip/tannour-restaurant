@@ -59,7 +59,7 @@ export default function Home() {
       <section className="overflow-hidden bg-thyme text-flour">
         <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pt-10 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:py-12">
           <div>
-            <p lang="ar" dir="rtl" className="w-fit font-display text-6xl text-lemon sm:text-8xl">
+            <p lang="ar" dir="rtl" className="w-fit animate-rise font-display text-6xl text-lemon sm:text-8xl">
               السفرة جاهزة
             </p>
             <h1 className="mt-1 text-5xl text-balance sm:text-7xl">The table is ready.</h1>
@@ -87,7 +87,7 @@ export default function Home() {
           {categories.map((c) => {
             const dishes = items.filter((d) => d.categoryId === c.id)
             return (
-              <li key={c.id} className="border-b border-ink/15">
+              <li key={c.id} className="reveal border-b border-ink/15">
                 <Link to={`/menu?show=${c.id}`} className="group flex items-center gap-4 py-4 hover:text-sumac sm:gap-6">
                   <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-4">
                     <span className="font-display text-3xl sm:text-4xl">{c.name}</span>
@@ -97,7 +97,7 @@ export default function Home() {
                   </span>
                   <span className="flex -space-x-4">
                     {dishes.filter((d) => d.imageUrl).slice(0, 3).map((d) => (
-                      <img key={d.id} src={d.imageUrl} alt="" loading="lazy" className="h-14 w-14 rounded-full object-cover ring-4 ring-flour sm:h-20 sm:w-20" />
+                      <img key={d.id} src={d.imageUrl} alt="" loading="lazy" className="h-14 w-14 rounded-full object-cover ring-4 ring-flour transition-transform duration-300 group-hover:-translate-y-1 group-hover:rotate-6 sm:h-20 sm:w-20" />
                     ))}
                   </span>
                   <span className="hidden w-20 text-right text-sm text-ink/70 sm:block">
@@ -112,7 +112,7 @@ export default function Home() {
 
       <section className="bg-lemon">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-8 px-4 py-14 sm:px-6">
-          <div className="max-w-2xl">
+          <div className="reveal max-w-2xl">
             <h2 className="text-4xl sm:text-5xl">Having guests over?</h2>
             <p className="mt-3 text-lg">
               Tell our AI planner who is coming and what they like. It suggests the dishes and how many of each to order.
@@ -128,7 +128,7 @@ export default function Home() {
         <h2 className="text-4xl sm:text-5xl">How ordering works</h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-3">
           {steps.map((s, i) => (
-            <li key={s.title} className="flex gap-4">
+            <li key={s.title} className="reveal flex gap-4">
               <span className="font-display text-6xl leading-[0.9] text-sumac">{i + 1}</span>
               <div>
                 <h3 className="text-2xl">{s.title}</h3>

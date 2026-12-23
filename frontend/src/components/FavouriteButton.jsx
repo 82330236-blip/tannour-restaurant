@@ -18,7 +18,9 @@ export default function FavouriteButton({ dish, className = '' }) {
       onClick={() => (user ? toggle(dish.id) : navigate('/login', { state: { from: pathname } }))}
       className={`grid h-11 w-11 place-items-center rounded-full bg-white text-sumac ${className}`}
     >
-      <Heart filled={saved} />
+      <span key={String(saved)} className={saved ? 'animate-pop' : ''}>
+        <Heart filled={saved} />
+      </span>
     </button>
   )
 }

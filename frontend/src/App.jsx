@@ -1,27 +1,47 @@
+import { lazy, useEffect } from 'react'
 import { Routes, Route } from 'react-router-dom'
 import Layout from './components/Layout.jsx'
 import RequireAuth from './components/RequireAuth.jsx'
 import Home from './pages/Home.jsx'
-import About from './pages/About.jsx'
-import Services from './pages/Services.jsx'
-import Contact from './pages/Contact.jsx'
 import Menu from './pages/Menu.jsx'
 import DishDetails from './pages/DishDetails.jsx'
 import Cart from './pages/Cart.jsx'
-import PartyPlanner from './pages/PartyPlanner.jsx'
-import BookTable from './pages/BookTable.jsx'
-import Login from './pages/Login.jsx'
-import Signup from './pages/Signup.jsx'
-import Account from './pages/Account.jsx'
-import AdminLayout from './pages/admin/AdminLayout.jsx'
-import AdminDashboard from './pages/admin/AdminDashboard.jsx'
-import AdminOrders from './pages/admin/AdminOrders.jsx'
-import AdminMenu from './pages/admin/AdminMenu.jsx'
-import AdminMessages from './pages/admin/AdminMessages.jsx'
-import AdminReservations from './pages/admin/AdminReservations.jsx'
 import NotFound from './pages/NotFound.jsx'
 
+// The food pages above load at once. The others are separate files, so the first visit is lighter.
+const later = {
+  About: () => import('./pages/About.jsx'),
+  Services: () => import('./pages/Services.jsx'),
+  Contact: () => import('./pages/Contact.jsx'),
+  PartyPlanner: () => import('./pages/PartyPlanner.jsx'),
+  BookTable: () => import('./pages/BookTable.jsx'),
+  Login: () => import('./pages/Login.jsx'),
+  Signup: () => import('./pages/Signup.jsx'),
+  Account: () => import('./pages/Account.jsx'),
+}
+const About = lazy(later.About)
+const Services = lazy(later.Services)
+const Contact = lazy(later.Contact)
+const PartyPlanner = lazy(later.PartyPlanner)
+const BookTable = lazy(later.BookTable)
+const Login = lazy(later.Login)
+const Signup = lazy(later.Signup)
+const Account = lazy(later.Account)
+
+const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'))
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard.jsx'))
+const AdminOrders = lazy(() => import('./pages/admin/AdminOrders.jsx'))
+const AdminMenu = lazy(() => import('./pages/admin/AdminMenu.jsx'))
+const AdminMessages = lazy(() => import('./pages/admin/AdminMessages.jsx'))
+const AdminReservations = lazy(() => import('./pages/admin/AdminReservations.jsx'))
+
 export default function App() {
+  // Once the first page is ready, fetch the other customer pages so that they open instantly.
+  useEffect(() => {
+    const timer = setTimeout(() => Object.values(later).forEach((load) => load().catch(() => {})), 2500)
+    return () => clearTimeout(timer)
+  }, [])
+
   return (
     <Routes>
       <Route element={<Layout />}>

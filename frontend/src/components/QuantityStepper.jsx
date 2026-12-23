@@ -6,7 +6,9 @@ export default function QuantityStepper({ name, value, onChange, max = 50, class
       <button type="button" aria-label={`Decrease ${name}`} onClick={() => onChange(value - 1)} className={button}>
         −
       </button>
-      <span aria-live="polite" className="min-w-8 text-center font-semibold">{value}</span>
+      <span aria-live="polite" className="min-w-8 text-center font-semibold">
+        <span key={value} className="inline-block animate-pop">{value}</span>
+      </span>
       <button type="button" aria-label={`Increase ${name}`} disabled={value >= max} onClick={() => onChange(value + 1)} className={button}>
         +
       </button>

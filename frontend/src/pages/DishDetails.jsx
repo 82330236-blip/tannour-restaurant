@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import DishArt from '../components/DishArt.jsx'
 import DishCard from '../components/DishCard.jsx'
@@ -9,6 +9,7 @@ import { RatingSummary } from '../components/Rating.jsx'
 import { useCart } from '../context/CartContext.jsx'
 import { useMenu } from '../context/MenuContext.jsx'
 import { formatPrice } from '../utils/format.js'
+import { flyToCart } from '../utils/motion.js'
 
 // Dynamic page: the dish id comes from the URL, e.g. /#/menu/9
 export default function DishDetails() {
@@ -35,6 +36,7 @@ export default function DishDetails() {
 function Dish({ dish }) {
   const { items: menuItems, getCategoryName, reload } = useMenu()
   const { addItem } = useCart()
+  const figure = useRef(null)
   const [quantity, setQuantity] = useState(1)
   const [added, setAdded] = useState(0) // how many were just added
 
@@ -42,6 +44,7 @@ function Dish({ dish }) {
   const related = menuItems.filter((item) => item.categoryId === dish.categoryId && item.id !== dish.id).slice(0, 3)
 
   function handleAdd() {
+    flyToCart(figure.current.querySelector('[data-dish-art]'))
     addItem(dish, quantity)
     setAdded(quantity)
     setQuantity(1)
@@ -54,7 +57,7 @@ function Dish({ dish }) {
       </Link>
 
       <div className="mt-4 grid gap-8 md:grid-cols-2 md:gap-12">
-        <figure className="relative">
+        <figure ref={figure} className="relative">
           <DishArt name={dish.name} nameAr={dish.nameAr} imageUrl={dish.imageUrl} className="aspect-[4/3] rounded-xl" />
           <FavouriteButton dish={dish} className="absolute right-3 top-3" />
           {dish.imageUrl && dish.photoCredit && (

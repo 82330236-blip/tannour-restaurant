@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import PageHeader from '../components/PageHeader.jsx'
 import DishCard from '../components/DishCard.jsx'
+import DishCardSkeleton from '../components/DishCardSkeleton.jsx'
 import { Heart } from '../components/Icons.jsx'
 import { useAuth } from '../context/AuthContext.jsx'
 import { useFavourites } from '../context/FavouritesContext.jsx'
@@ -25,6 +26,15 @@ export default function Menu() {
   const { isFavourite } = useFavourites()
   const { categories, items: menuItems, loading, error, reload } = useMenu()
 
+  const section = useRef(null)
+
+  // The filters stay on screen while scrolling, so go back to the first dish after a new choice.
+  function choose(value) {
+    setParams(value ? { show: value } : {}, { replace: true })
+    const top = section.current.offsetTop - 64
+    if (window.scrollY > top) window.scrollTo(0, top)
+  }
+
   const query = search.trim().toLowerCase()
   const visible = menuItems
     .filter((item) => {
@@ -39,7 +49,7 @@ export default function Menu() {
       key={value}
       type="button"
       aria-pressed={show === value}
-      onClick={() => setParams(value ? { show: value } : {}, { replace: true })}
+      onClick={() => choose(value)}
       className={`inline-flex h-11 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium ${
         show === value ? 'bg-thyme text-flour' : 'bg-white ring-1 ring-sesame hover:bg-sesame'
       }`}
@@ -52,8 +62,8 @@ export default function Menu() {
     <>
       <PageHeader title="Menu" arabic="المنيو" subtitle="Everything is made to order." />
 
-      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+      <section ref={section} className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
+        <div className="sticky top-16 z-20 -mx-4 flex gap-2 overflow-x-auto bg-flour px-4 py-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {chip('', 'All')}
           {categories.map((c) => chip(String(c.id), c.name))}
           {user && chip('saved', <><Heart filled className="h-4 w-4" /> Favourites</>)}
@@ -81,7 +91,9 @@ export default function Menu() {
         </div>
 
         {loading ? (
-          <p className="py-16 text-center text-ink/70">Loading the menu…</p>
+          <div role="status" aria-label="Loading the menu" className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3, 4, 5, 6].map((n) => <DishCardSkeleton key={n} />)}
+          </div>
         ) : error && !menuItems.length ? (
           <div role="alert" className="py-16 text-center">
             <p className="text-sumac">{error}</p>
