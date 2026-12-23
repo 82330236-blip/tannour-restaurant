@@ -1,0 +1,156 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Tannour: Restaurant Ordering System, project report</title><style>
+@page{size:A4;margin:20mm 18mm 18mm;@bottom-right{content:counter(page);font:9pt "Segoe UI";color:#5c524b}@bottom-left{content:"Tannour: Restaurant Ordering System";font:9pt "Segoe UI";color:#5c524b}}
+@page:first{@bottom-right{content:""}@bottom-left{content:""}}
+*{box-sizing:border-box}body{font:10.5pt/1.5 "Segoe UI",sans-serif;color:#2a2420;margin:0;print-color-adjust:exact}
+h1,h2{font-family:Georgia,serif;line-height:1.2}h2{font-size:18pt;margin:0 0 10pt;color:#9a3412;break-after:avoid}h3{font-size:12pt;margin:14pt 0 4pt;break-after:avoid}
+section{margin-top:24pt}.new{break-before:page;margin-top:0}p{margin:0 0 8pt}ul{margin:0 0 8pt;padding-left:16pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 12pt;font-size:9.5pt}th{text-align:left;background:#f1e6d4}th,td{padding:4.5pt 7pt;border:1px solid #dccfba;vertical-align:top}tr{break-inside:avoid}
+.snip{margin:8pt 0 14pt}.file{font-weight:600;margin:0 0 3pt;break-after:avoid}.file span{font:8.5pt Consolas,monospace;color:#5c524b;margin-left:6pt}
+pre{margin:0;padding:8pt 10pt;background:#fbf6ee;border:1px solid #dccfba;font:8.2pt/1.42 Consolas,monospace;white-space:pre-wrap;break-inside:avoid}
+figure{margin:0 0 12pt;break-inside:avoid}img{width:100%;border:1px solid #dccfba;display:block}figcaption{font-size:9pt;color:#5c524b;margin-top:3pt}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4pt 14pt}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14pt}svg{width:100%;margin:4pt 0 10pt}
+.g2 img{aspect-ratio:8/5;object-fit:cover;object-position:top}.g2 figure{margin-bottom:6pt}
+.cover{height:255mm;display:flex;flex-direction:column}.cover h1{font-size:40pt;margin:55mm 0 6pt;color:#9a3412}.cover .sub{font:18pt Georgia,serif;margin:0}.cover .meta{margin-top:auto}.cover td:first-child{width:38mm;font-weight:600}.todo{background:#ffe08a}
+</style><body>
+<div class="cover"><p>Lebanese International University<br>Department of Computer Science and Information Technology</p>
+<h1>Tannour</h1><p class="sub">Restaurant Ordering System</p>
+<div class="meta"><table><thead><tr><th>Course</th><th>CSCI426: Advanced Web Programming</th></tr></thead><tbody><tr><td>Project</td><td>Phase 1 (frontend) and Phase 2 (backend)</td></tr><tr><td>Term</td><td>Fall 2026-2027</td></tr><tr><td>Student</td><td><span class="todo">[Student name]</span></td></tr><tr><td>Student ID</td><td><span class="todo">[Student ID]</span></td></tr><tr><td>Instructor</td><td><span class="todo">[Instructor name]</span></td></tr><tr><td>Source code</td><td><span class="todo">[GitHub link, after upload]</span></td></tr><tr><td>Live site and API</td><td><span class="todo">[GitHub Pages and Render links, after deployment]</span></td></tr></tbody></table></div></div>
+
+<section class="new"><h2>1. Abstract</h2>
+<p>Small restaurants often take orders by phone, which leads to mistakes, busy lines and no way for the customer to know when the food is ready. Tannour is a web application that solves this for a Lebanese restaurant. Customers browse the menu, fill a cart, place a pickup or delivery order and follow its status. Staff manage the menu, move orders through the kitchen and read customer messages from one dashboard.</p>
+<p>The frontend is a responsive React application. The backend is a Node.js and Express REST API with a PostgreSQL database, password hashing, token login and two roles: customer and admin. Eleven automated tests exercise the API, and all of them pass.</p></section>
+
+<section><h2>2. System design</h2><h3>Architecture</h3>
+<p>The application has three layers. The browser never talks to the database directly: every request goes through the API, which checks the login token, the user's role and the data before running any SQL.</p><svg viewBox="0 0 680 150" font-family="Segoe UI" font-size="13"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#c2410c"/></marker></defs>
+<rect x="1" y="20" width="180" height="100" rx="6" fill="#fff" stroke="#2a2420"/><text x="13" y="41" font-weight="700">React app</text><text x="13" y="60" font-size="11.5" fill="#5c524b">Pages and components</text><text x="13" y="76" font-size="11.5" fill="#5c524b">Auth, Menu, Cart contexts</text><text x="13" y="92" font-size="11.5" fill="#5c524b">Hosted on GitHub Pages</text>
+<rect x="250" y="20" width="180" height="100" rx="6" fill="#fff" stroke="#2a2420"/><text x="262" y="41" font-weight="700">Express API</text><text x="262" y="60" font-size="11.5" fill="#5c524b">Token, role and input checks</text><text x="262" y="76" font-size="11.5" fill="#5c524b">Business rules</text><text x="262" y="92" font-size="11.5" fill="#5c524b">Hosted on Render</text>
+<rect x="499" y="20" width="180" height="100" rx="6" fill="#fff" stroke="#2a2420"/><text x="511" y="41" font-weight="700">PostgreSQL</text><text x="511" y="60" font-size="11.5" fill="#5c524b">6 related tables</text><text x="511" y="76" font-size="11.5" fill="#5c524b">Keys and CHECK rules</text><text x="511" y="92" font-size="11.5" fill="#5c524b">Hosted on Render</text>
+<path d="M183 58H247" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M247 84H184" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M432 58H496" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M496 84H433" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/>
+<text x="215" y="50" text-anchor="middle" font-size="11">JSON + JWT</text><text x="464" y="50" text-anchor="middle" font-size="11">SQL</text></svg>
+<h3>Users and roles</h3>
+<table><thead><tr><th>Role</th><th>Can do</th></tr></thead><tbody><tr><td>Visitor</td><td>Browse and search the menu, fill a cart, send a contact message, sign up</td></tr><tr><td>Customer</td><td>Everything a visitor can, plus place orders, follow them and cancel an own order while it is pending</td></tr><tr><td>Admin</td><td>Add, edit and delete dishes, move orders to the next status, read and delete messages, see statistics</td></tr></tbody></table>
+<h3>Pages</h3>
+<p>Public pages are Home, About, Services, Contact, Menu, dish details, Cart, Login and Signup. Dish details is the dynamic page: its address contains the dish number (<code>/menu/:id</code>) and its content comes from the database. Customers also have My orders, and admins have Dashboard, Orders, Menu and Messages.</p>
+<h3>Life of an order</h3>
+<p>An order moves from pending to preparing, ready and completed. It can be cancelled at any point before it is completed. The API refuses any other change, such as moving a completed order back to preparing.</p></section>
+
+<section class="new"><h2>3. Database design</h2>
+<p>The database has six tables. A user has many orders, a category has many dishes, and orders and dishes have a many-to-many relationship through <code>order_items</code>.</p><svg viewBox="0 0 680 300" font-family="Segoe UI" font-size="13"><defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" fill="#c2410c"/></marker></defs>
+<rect x="1" y="10" width="175" height="110" rx="6" fill="#fff" stroke="#2a2420"/><text x="13" y="31" font-weight="700">users</text><text x="13" y="50" font-size="11.5" fill="#5c524b">id (PK)</text><text x="13" y="66" font-size="11.5" fill="#5c524b">name, email (unique)</text><text x="13" y="82" font-size="11.5" fill="#5c524b">password_hash, phone</text><text x="13" y="98" font-size="11.5" fill="#5c524b">role</text>
+<rect x="252" y="10" width="175" height="126" rx="6" fill="#fff" stroke="#2a2420"/><text x="264" y="31" font-weight="700">orders</text><text x="264" y="50" font-size="11.5" fill="#5c524b">id (PK)</text><text x="264" y="66" font-size="11.5" fill="#5c524b">user_id (FK)</text><text x="264" y="82" font-size="11.5" fill="#5c524b">status, order_type</text><text x="264" y="98" font-size="11.5" fill="#5c524b">phone, address, notes</text><text x="264" y="114" font-size="11.5" fill="#5c524b">total</text>
+<rect x="504" y="10" width="175" height="126" rx="6" fill="#fff" stroke="#2a2420"/><text x="516" y="31" font-weight="700">order_items</text><text x="516" y="50" font-size="11.5" fill="#5c524b">id (PK)</text><text x="516" y="66" font-size="11.5" fill="#5c524b">order_id (FK)</text><text x="516" y="82" font-size="11.5" fill="#5c524b">menu_item_id (FK)</text><text x="516" y="98" font-size="11.5" fill="#5c524b">item_name, unit_price</text><text x="516" y="114" font-size="11.5" fill="#5c524b">quantity</text>
+<rect x="504" y="185" width="175" height="110" rx="6" fill="#fff" stroke="#2a2420"/><text x="516" y="206" font-weight="700">menu_items</text><text x="516" y="225" font-size="11.5" fill="#5c524b">id (PK)</text><text x="516" y="241" font-size="11.5" fill="#5c524b">category_id (FK)</text><text x="516" y="257" font-size="11.5" fill="#5c524b">name, description, price</text><text x="516" y="273" font-size="11.5" fill="#5c524b">image_url, is_available</text>
+<rect x="252" y="185" width="175" height="78" rx="6" fill="#fff" stroke="#2a2420"/><text x="264" y="206" font-weight="700">categories</text><text x="264" y="225" font-size="11.5" fill="#5c524b">id (PK)</text><text x="264" y="241" font-size="11.5" fill="#5c524b">name (unique), sort_order</text>
+<rect x="1" y="185" width="175" height="94" rx="6" fill="#fff" stroke="#2a2420"/><text x="13" y="206" font-weight="700">contact_messages</text><text x="13" y="225" font-size="11.5" fill="#5c524b">id (PK)</text><text x="13" y="241" font-size="11.5" fill="#5c524b">name, email, message</text><text x="13" y="257" font-size="11.5" fill="#5c524b">is_read</text>
+<path d="M178 60H249" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M429 60H501" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M591 184V139" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/><path d="M429 222H501" fill="none" stroke="#c2410c" stroke-width="1.6" marker-end="url(#a)"/>
+<g font-size="11"><text x="183" y="53">1</text><text x="236" y="53">n</text><text x="434" y="53">1</text><text x="488" y="53">n</text><text x="598" y="178">1</text><text x="598" y="153">n</text><text x="434" y="215">1</text><text x="488" y="215">n</text></g></svg>
+<p>Three decisions are worth explaining:</p><ul>
+<li><b>Order lines copy the dish name and price.</b> If the admin later changes a price or deletes a dish, old orders still show what the customer really paid.</li>
+<li><b>Delete rules match the meaning of the data.</b> Deleting an order deletes its lines, a category that still has dishes cannot be deleted, and deleting a dish leaves past orders intact.</li>
+<li><b>The database checks the data too.</b> Prices must be above zero, quantities must be from 1 to 50, and a delivery order must have an address, even if a bug lets bad data past the API.</li></ul>
+<div class="snip"><p class="file">The table that links orders and dishes <span>backend/db/schema.sql</span></p><pre>CREATE TABLE order_items (
+  id           SERIAL PRIMARY KEY,
+  order_id     INTEGER       NOT NULL REFERENCES orders(id) ON DELETE CASCADE,
+  menu_item_id INTEGER       REFERENCES menu_items(id) ON DELETE SET NULL,
+  item_name    VARCHAR(100)  NOT NULL,   -- copied so history survives if a dish is deleted
+  unit_price   NUMERIC(8, 2) NOT NULL CHECK (unit_price &gt; 0),
+  quantity     INTEGER       NOT NULL CHECK (quantity BETWEEN 1 AND 50)
+);</pre></div></section>
+
+<section class="new"><h2>4. Technologies used</h2>
+<table><thead><tr><th>Part</th><th>Technology</th><th>Why</th></tr></thead><tbody><tr><td>Interface</td><td>React 19, React Router</td><td>Reusable components and page changes without a reload</td></tr><tr><td>Styling</td><td>Tailwind CSS 4</td><td>Consistent spacing and colours, and simple responsive rules</td></tr><tr><td>Build tool</td><td>Vite</td><td>Fast development server and small production build</td></tr><tr><td>API</td><td>Node.js, Express 5</td><td>JavaScript on both sides; Express passes async errors to one handler</td></tr><tr><td>Database</td><td>PostgreSQL with <code>pg</code></td><td>Relations, constraints and transactions</td></tr><tr><td>Security</td><td>bcryptjs, jsonwebtoken, helmet, cors</td><td>Hashed passwords, signed login tokens, safe headers, allowed origins only</td></tr><tr><td>Validation</td><td>zod</td><td>One schema per request, with a clear message for each field</td></tr><tr><td>Testing</td><td>Node.js test runner</td><td>Tests the real API and database with no extra library</td></tr><tr><td>Version control and hosting</td><td>Git, GitHub Pages, Render</td><td>Required by the project; configuration files are in the repository</td></tr></tbody></table></section>
+
+<section><h2>5. Key code</h2>
+<p>These parts are copied from the project source.</p>
+<h3>Role-based access control</h3><p>A route lists the roles that may use it. Everyone else gets a 403 error. The frontend also hides admin pages, but this check on the server is the one that protects the data.</p>
+<div class="snip"><p class="file">Role check <span>backend/src/middleware/auth.js</span></p><pre>export function requireRole(...roles) {
+  return (req, res, next) =&gt; {
+    if (!req.user || !roles.includes(req.user.role)) {
+      throw new HttpError(403, 'You do not have permission to do this')
+    }
+    next()
+  }
+}</pre></div>
+<h3>Validation</h3><p>The same small function guards every request that sends data. It returns one message per problem, which the form shows under the matching field.</p><div class="snip"><p class="file">Request validation <span>backend/src/middleware/validate.js</span></p><pre>export function validate(schema, source = 'body') {
+  return (req, res, next) =&gt; {
+    const result = schema.safeParse(req[source] ?? {})
+    if (!result.success) {
+      const details = result.error.issues.map((issue) =&gt; ({
+        field: issue.path.join('.') || source,
+        message: issue.message,
+      }))
+      throw new HttpError(400, 'Validation failed', details)
+    }
+    if (source === 'body') req.body = result.data
+    else req.valid = { ...req.valid, [source]: result.data }
+    next()
+  }
+}</pre></div>
+<h3>Placing an order</h3><p>The browser sends only dish numbers and quantities. The server reads the prices itself, so a customer cannot change them.</p>
+<div class="snip"><p class="file">Reading trusted prices <span>backend/src/routes/orders.js</span></p><pre>// Prices come from the database, never from the browser, so they can't be faked.
+const { rows: dishes } = await client.query(
+  'SELECT id, name, price, is_available FROM menu_items WHERE id = ANY($1::int[])',
+  [ids],
+)
+
+const missing = ids.filter((id) =&gt; !dishes.some((d) =&gt; d.id === id))
+if (missing.length) throw new HttpError(400, 'Some dishes in your cart no longer exist', { missing })</pre></div>
+<div class="snip"><p class="file">Calculating the total and saving the order <span>backend/src/routes/orders.js</span></p><pre>const total = dishes.reduce((sum, d) =&gt; sum + d.price * quantities.get(d.id), 0)
+
+const { rows } = await client.query(
+  `INSERT INTO orders (user_id, order_type, phone, address, notes, total)
+   VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+  [req.user.id, orderType, phone, orderType === 'delivery' ? address : null, notes || null, total.toFixed(2)],
+)
+const newId = rows[0].id</pre></div>
+<p>All of this runs inside a transaction. If any step fails, nothing is saved, so an order can never exist with missing lines.</p><div class="snip"><p class="file">Transaction helper <span>backend/src/db.js</span></p><pre>export async function withTransaction(work) {
+  const client = await pool.connect()
+  try {
+    await client.query('BEGIN')
+    const result = await work(client)
+    await client.query('COMMIT')
+    return result
+  } catch (err) {
+    await client.query('ROLLBACK')
+    throw err
+  } finally {
+    client.release()
+  }
+}</pre></div>
+<h3>Order status rules</h3><div class="snip"><p class="file">Which status can follow which <span>backend/src/routes/orders.js</span></p><pre>const NEXT_STATUS = {
+  pending: ['preparing', 'cancelled'],
+  preparing: ['ready', 'cancelled'],
+  ready: ['completed', 'cancelled'],
+  completed: [],
+  cancelled: [],
+}</pre></div>
+<h3>Cart in React</h3><p>The cart is shared by all pages through React context. Adding a dish that is already in the cart raises its quantity instead of creating a second line.</p><div class="snip"><p class="file">Adding to the cart <span>frontend/src/context/CartContext.jsx</span></p><pre>function addItem(dish, quantity = 1) {
+  setItems((prev) =&gt; {
+    const existing = prev.find((line) =&gt; line.id === dish.id)
+    if (existing) {
+      return prev.map((line) =&gt;
+        line.id === dish.id ? { ...line, quantity: line.quantity + quantity } : line,
+      )
+    }
+    return [...prev, { id: dish.id, name: dish.name, price: dish.price, quantity }]
+  })
+}</pre></div></section>
+
+<section class="new"><h2>6. Screenshots</h2><div class="g2">
+<figure class=""><img src="../screenshots/home.jpg" alt="Home page"><figcaption>Home page</figcaption></figure><figure class=""><img src="../screenshots/menu.jpg" alt="Menu with category filter and search"><figcaption>Menu with category filter and search</figcaption></figure><figure class=""><img src="../screenshots/dish-details.jpg" alt="Dish details, the dynamic page"><figcaption>Dish details, the dynamic page</figcaption></figure><figure class=""><img src="../screenshots/checkout.jpg" alt="Cart and checkout"><figcaption>Cart and checkout</figcaption></figure><figure class=""><img src="../screenshots/customer-dashboard.jpg" alt="Customer dashboard after placing an order"><figcaption>Customer dashboard after placing an order</figcaption></figure><figure class=""><img src="../screenshots/admin-dashboard.jpg" alt="Admin dashboard"><figcaption>Admin dashboard</figcaption></figure><figure class=""><img src="../screenshots/admin-orders.jpg" alt="Admin: orders and their next step"><figcaption>Admin: orders and their next step</figcaption></figure><figure class=""><img src="../screenshots/admin-menu.jpg" alt="Admin: add, edit and delete dishes"><figcaption>Admin: add, edit and delete dishes</figcaption></figure></div></section>
+<section class="new"><h3 style="margin-top:0">On a phone</h3><div class="g3"><figure class=""><img src="../screenshots/mobile-home.jpg" alt="Home"><figcaption>Home</figcaption></figure><figure class=""><img src="../screenshots/mobile-menu.jpg" alt="Menu"><figcaption>Menu</figcaption></figure><figure class=""><img src="../screenshots/mobile-admin-orders.jpg" alt="Admin orders"><figcaption>Admin orders</figcaption></figure></div></section>
+
+<section><h2>7. Testing</h2><p>The automated tests start the API and send real requests to it. All 11 pass. They cover:</p>
+<ul><li>sign up, a duplicate email and login</li><li>a customer being refused admin actions</li><li>adding, editing and deleting a dish</li><li>order totals and forbidden status changes</li><li>cancelling an order, contact messages, statistics and unknown addresses</li></ul>
+<p>The main flow was also checked by hand in the browser: sign up, order, delivery without an address (refused), the admin moving the order to ready, and a price change.</p></section>
+
+<section class="new"><h2>8. Conclusion and future scope</h2>
+<p>Tannour covers the full path of a restaurant order, from choosing a dish to the kitchen marking it ready. It meets the functional requirements of both phases and adds two bonus features, the customer dashboard and the admin dashboard.</p>
+<p>It has limits. Payment is in cash only, order pages refresh every 15 to 20 seconds instead of receiving instant updates, and uploaded photos are stored in the database, which would not suit a very large menu. The next steps would be:</p>
+<ul><li>email or SMS notifications when an order is ready</li><li>online card payment</li><li>instant status updates with WebSockets</li><li>separate storage for uploaded photos</li><li>an Arabic version of the interface</li></ul></section>
+<section><h2>9. Contribution statement and sources</h2>
+<p>This is an individual project by <span class="todo">[Student name, ID]</span>.</p>
+<p><span class="todo">[Student: write your contribution statement here, in your own words.]</span></p>
+<p><b>Photos.</b> The 14 dish photos come from Wikimedia Commons under CC0, CC BY and CC BY-SA licences. The photographer, licence and source of each one are listed in the README and shown on the dish page.</p>
+<p><b>Fonts and libraries.</b> Fraunces and Inter come from Google Fonts. The open-source libraries are listed in section 4. No website template was used.</p></section>
+</body></html>

@@ -2,12 +2,9 @@
 
 CSCI426 Advanced Web Programming, Phase 1 and Phase 2 project.
 
-Tannour is an online ordering site for a small Lebanese restaurant. Customers browse the menu, add dishes to a cart, place pickup or delivery orders and follow each order's status live. Admins manage the menu (with photos), move orders through the kitchen and read contact messages from a dashboard.
+Tannour is an online ordering site for a small Lebanese restaurant. Customers browse the menu, add dishes to a cart, place pickup or delivery orders and follow each order's status. Admins manage the menu (with photos), move orders through the kitchen and read contact messages from a dashboard.
 
-| | Link |
-|---|---|
-| Live site (GitHub Pages) | https://samihouss7.github.io/tannour-restaurant/ |
-| API (Render) | https://tannour-api.onrender.com/api/health |
+**Status:** not deployed yet. The live site and API links will be added here after deployment (see [Deployment](#deployment)).
 
 > The free Render plan sleeps after 15 minutes of no traffic. The first request after that takes about a minute, so open the site a few minutes before a demo.
 
@@ -20,8 +17,12 @@ Tannour is an online ordering site for a small Lebanese restaurant. Customers br
 | ![Dish details](docs/screenshots/dish-details.jpg) | ![Checkout](docs/screenshots/checkout.jpg) |
 | **Customer dashboard** | **Admin dashboard** |
 | ![Customer dashboard](docs/screenshots/customer-dashboard.jpg) | ![Admin dashboard](docs/screenshots/admin-dashboard.jpg) |
-| **Admin orders** | **Admin orders on a phone** |
-| ![Admin orders](docs/screenshots/admin-orders.jpg) | ![Mobile layout](docs/screenshots/mobile-admin-orders.jpg) |
+| **Admin orders** | **Admin menu** |
+| ![Admin orders](docs/screenshots/admin-orders.jpg) | ![Admin menu](docs/screenshots/admin-menu.jpg) |
+
+| Home on a phone | Menu on a phone | Admin orders on a phone |
+|---|---|---|
+| ![Mobile home](docs/screenshots/mobile-home.jpg) | ![Mobile menu](docs/screenshots/mobile-menu.jpg) | ![Mobile admin orders](docs/screenshots/mobile-admin-orders.jpg) |
 
 ## Features
 
@@ -95,7 +96,7 @@ All routes start with `/api`. 🔒 = needs a login token, 👑 = admin only.
 | PATCH | `/orders/:id/status` | 🔒 | Customer: cancel own pending order. Admin: next status |
 | GET | `/orders?status=` | 👑 | All orders |
 | POST | `/contact` | all | Send a message |
-| GET / PATCH / DELETE | `/contact`, `/contact/:id` | 👑 | Read, mark read, delete messages |
+| GET / PATCH / DELETE | `/contact`, `/contact/:id/read`, `/contact/:id` | 👑 | Read, mark read, delete messages |
 | GET | `/admin/stats` | 👑 | Dashboard numbers |
 
 ## Run it on your computer
@@ -196,4 +197,8 @@ Fonts: Fraunces and Inter from Google Fonts (SIL Open Font License).
 
 ## Contribution statement
 
-**[Student: write your contribution statement here, in your own words, with your name and ID.]**
+This is an individual project by **[Student name, ID]**.
+
+**[Student: write your contribution statement here, in your own words.]**
+
+The full report is in [docs/report/Tannour_Project_Report.pdf](docs/report/Tannour_Project_Report.pdf).
