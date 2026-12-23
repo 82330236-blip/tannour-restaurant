@@ -82,7 +82,7 @@ export default function Menu() {
 
         {loading ? (
           <p className="py-16 text-center text-ink/70">Loading the menu…</p>
-        ) : error ? (
+        ) : error && !menuItems.length ? (
           <div role="alert" className="py-16 text-center">
             <p className="text-sumac">{error}</p>
             <p className="mt-1 text-sm text-ink/70">The server may be waking up, which can take up to a minute.</p>

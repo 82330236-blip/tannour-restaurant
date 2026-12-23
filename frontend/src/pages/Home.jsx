@@ -1,3 +1,4 @@
+import { preload } from 'react-dom'
 import { Link } from 'react-router-dom'
 import { useMenu } from '../context/MenuContext.jsx'
 import { formatPrice } from '../utils/format.js'
@@ -23,6 +24,8 @@ const steps = [
 // The restaurant's table seen from above. Every plate is a real dish and opens its page.
 function Table() {
   const { items } = useMenu()
+  // Start the photos right away instead of waiting for the menu to arrive.
+  plates.forEach((plate) => preload(`images/${plate.photo}.jpg`, { as: 'image' }))
   return (
     <div className="relative mx-auto aspect-square w-full max-w-xl rounded-full bg-lemon">
       {plates.map((plate, i) => {

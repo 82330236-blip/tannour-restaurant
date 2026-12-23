@@ -7,10 +7,32 @@ import { api } from '../api/client.js'
 
 const MenuContext = createContext(null)
 
+// The last menu is kept in the browser, so a returning visitor sees it at once while the
+// fresh one loads. The server still sets the real price of every order.
+const CACHE_KEY = 'tannour-menu'
+
+function readCache() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CACHE_KEY))
+    return Array.isArray(saved?.items) && Array.isArray(saved?.categories) ? saved : null
+  } catch {
+    return null
+  }
+}
+
+function writeCache(menu) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify(menu))
+  } catch {
+    // Storage is full or blocked: the site works without the saved copy.
+  }
+}
+
 export function MenuProvider({ children }) {
-  const [items, setItems] = useState([])
-  const [categories, setCategories] = useState([])
-  const [loading, setLoading] = useState(true)
+  const [cached] = useState(readCache)
+  const [items, setItems] = useState(cached?.items ?? [])
+  const [categories, setCategories] = useState(cached?.categories ?? [])
+  const [loading, setLoading] = useState(!cached)
   const [error, setError] = useState('')
 
   // State is only updated once the request has finished.
@@ -20,6 +42,7 @@ export function MenuProvider({ children }) {
         .then(([menu, cats]) => {
           setItems(menu.items)
           setCategories(cats.categories)
+          writeCache({ items: menu.items, categories: cats.categories })
           setError('')
         })
         .catch((err) => setError(err.message))

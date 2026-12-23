@@ -226,7 +226,7 @@ render.yaml      Render blueprint
 
 ## Photo credits
 
-Dish photos come from [Wikimedia Commons](https://commons.wikimedia.org) under free licences. Each dish page also shows its credit under the photo. Kishk Manousheh has no photo and uses a drawn placeholder.
+Dish photos come from [Wikimedia Commons](https://commons.wikimedia.org) under free licences. They were made smaller so that they load faster. Each dish page also shows its credit under the photo. Kishk Manousheh has no photo and uses a drawn placeholder.
 
 | Dish | Photographer | Licence | Source |
 |---|---|---|---|
