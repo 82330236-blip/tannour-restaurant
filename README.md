@@ -196,7 +196,7 @@ Log in as admin with the `ADMIN_EMAIL` and `ADMIN_PASSWORD` from your `.env`. St
 1. Repository **Settings → Pages → Source: GitHub Actions**.
 2. **Settings → Secrets and variables → Actions → Variables**: add `VITE_API_URL` = `https://<your-service>.onrender.com/api`.
 3. Push to `main`. The workflow in [.github/workflows/deploy-frontend.yml](.github/workflows/deploy-frontend.yml) builds and publishes the site.
-4. On Render, make sure `CORS_ORIGIN` is `https://samihouss7.github.io`.
+4. On Render, make sure `CORS_ORIGIN` is `https://82330236-blip.github.io`.
 
 ## Project structure
 
