@@ -28,6 +28,7 @@ function CartLink({ onClick }) {
 const links = [
   { to: '/', label: 'Home' },
   { to: '/menu', label: 'Menu' },
+  { to: '/party-planner', label: 'Plan a party' },
   { to: '/about', label: 'About' },
   { to: '/services', label: 'Services' },
   { to: '/contact', label: 'Contact' },

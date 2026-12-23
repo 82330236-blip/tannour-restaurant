@@ -33,7 +33,7 @@ export function CartProvider({ children }) {
       const existing = prev.find((line) => line.id === dish.id)
       if (existing) {
         return prev.map((line) =>
-          line.id === dish.id ? { ...line, quantity: line.quantity + quantity } : line,
+          line.id === dish.id ? { ...line, quantity: Math.min(50, line.quantity + quantity) } : line,
         )
       }
       return [...prev, { id: dish.id, name: dish.name, price: dish.price, quantity }]

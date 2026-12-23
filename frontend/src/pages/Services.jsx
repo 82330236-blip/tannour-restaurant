@@ -20,9 +20,9 @@ const services = [
     text: 'Sixty seats around the open kitchen, so you can watch the bread go into the oven.',
   },
   {
-    title: 'Catering',
-    text: 'Mezza platters and manakish trays for offices, birthdays and family gatherings of 15 to 200 people.',
-    cta: { to: '/contact', label: 'Ask for a quote' },
+    title: 'Party planner',
+    text: 'Having guests? Our AI planner suggests the dishes and quantities for your table. For very large events, contact us for a quote.',
+    cta: { to: '/party-planner', label: 'Plan a party' },
   },
   {
     title: 'Order tracking',

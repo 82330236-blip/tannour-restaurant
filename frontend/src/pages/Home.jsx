@@ -77,6 +77,21 @@ export default function Home() {
         </div>
       </section>
 
+      {/* AI party planner */}
+      <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-6 rounded-2xl bg-olive p-8 text-cream">
+          <div className="max-w-xl">
+            <h2 className="text-3xl font-bold">Having guests over?</h2>
+            <p className="mt-2 text-cream/85">
+              Tell our AI planner who is coming and what they like. It suggests the dishes and how many of each to order.
+            </p>
+          </div>
+          <Link to="/party-planner" className="rounded-full bg-cream px-6 py-3 font-semibold text-charcoal hover:bg-sand">
+            Plan a party
+          </Link>
+        </div>
+      </section>
+
       {/* How ordering works */}
       <section className="bg-sand">
         <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6">

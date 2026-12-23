@@ -8,6 +8,7 @@ import Contact from './pages/Contact.jsx'
 import Menu from './pages/Menu.jsx'
 import DishDetails from './pages/DishDetails.jsx'
 import Cart from './pages/Cart.jsx'
+import PartyPlanner from './pages/PartyPlanner.jsx'
 import Login from './pages/Login.jsx'
 import Signup from './pages/Signup.jsx'
 import Account from './pages/Account.jsx'
@@ -29,6 +30,7 @@ export default function App() {
         <Route path="menu" element={<Menu />} />
         <Route path="menu/:id" element={<DishDetails />} />
         <Route path="cart" element={<Cart />} />
+        <Route path="party-planner" element={<PartyPlanner />} />
         <Route path="login" element={<Login />} />
         <Route path="signup" element={<Signup />} />
 
