@@ -98,17 +98,19 @@ export default function Cart() {
                   <p className="text-sm text-ink/70">{formatPrice(line.price)} each</p>
                 </div>
 
-                <QuantityStepper name={line.name} value={line.quantity} onChange={(n) => updateQuantity(line.id, n)} />
+                <span className="shrink-0 text-right font-semibold sm:order-2 sm:w-20">{formatPrice(line.price * line.quantity)}</span>
 
-                <span className="w-20 text-right font-semibold">{formatPrice(line.price * line.quantity)}</span>
-
-                <button
-                  type="button"
-                  onClick={() => removeItem(line.id)}
-                  className="text-sm text-ink/70 hover:text-sumac"
-                >
-                  Remove
-                </button>
+                {/* On phones these two get their own row, so they never cover the dish name. */}
+                <div className="flex w-full items-center justify-between sm:contents">
+                  <QuantityStepper name={line.name} value={line.quantity} onChange={(n) => updateQuantity(line.id, n)} className="sm:order-1" />
+                  <button
+                    type="button"
+                    onClick={() => removeItem(line.id)}
+                    className="h-11 px-2 text-sm text-ink/70 hover:text-sumac sm:order-3 sm:px-0"
+                  >
+                    Remove
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
